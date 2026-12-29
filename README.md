@@ -4,7 +4,7 @@
 
 **Local memory. Verifiable answers.** Mindmap Desktop is a commercial local-first workspace for indexing document folders, finding exact source lines, and rendering focused visual maps. Source documents stay in their chosen folders.
 
-[Become a Founding Supporter](https://buy.stripe.com/28EaEXenH8EHeWJ8t65gc01) · [Download Linux 0.1.1](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.1/Mindmap-Desktop-0.1.1-linux-x64.tar.gz) · [Customer guide](CUSTOMER-GUIDE.md)
+[Become a Founding Supporter](https://buy.stripe.com/28EaEXenH8EHeWJ8t65gc01) · [Download Linux 0.1.2](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.2/Mindmap-Desktop-0.1.2-linux-x64.tar.gz) · [Customer guide](CUSTOMER-GUIDE.md)
 
 ## Founding Supporter
 
@@ -24,13 +24,13 @@
 
 ## Current release
 
-`Mindmap Desktop 0.1.1 — Linux x64`
+`Mindmap Desktop 0.1.2 — Linux x64`
 
 ```text
-SHA-256: 56197ddfef0dba9e88e9280c93fd4177f8f8c542745c0d835b8c3f6ab283e6cf
+SHA-256: d703d1c108e7f457a43b6a942a9929681cc8cc11c92bdc3485a64b4716ea0c56
 ```
 
-Download the archive and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.1.1), place them in the same directory, and run:
+Download the archive and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.1.2), place them in the same directory, and run:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
