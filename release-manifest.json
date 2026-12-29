@@ -1,29 +1,100 @@
 {
   "product": "Mindmap Desktop",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "artifacts": [
     {
-      "file": "Mindmap-Desktop-0.1.0-linux-x64.tar.gz",
-      "bytes": 143151530,
-      "sha256": "c497b2f6d5ca9894cb56bae283caaba79ea8864517c4166b02f3bfc33c3b4266"
+      "file": "Mindmap-Desktop-0.1.4-linux-x64.tar.gz",
+      "bytes": 157305507,
+      "sha256": "8cd37244d8a1771d8af768bc9b8874db557f0ad41dc2f552623765fe585aaa9b"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-linux-x86_64.AppImage",
+      "bytes": 163245525,
+      "sha256": "5e932c54b7f37063573b97965af2cf9429d5f3ccb4b308c7992c5535f3904dc2"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-mac-arm64.dmg",
+      "bytes": 138399566,
+      "sha256": "340af1550daa1dceeeae6dd543c3f7fed49006a67d4e338da4c3e8c93ac9150d"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-mac-arm64.zip",
+      "bytes": 134712941,
+      "sha256": "305945cc086253a8b93aa22e3ec3b631618a107f979cb8d0b990bb388a538028"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-mac-x64.dmg",
+      "bytes": 143735095,
+      "sha256": "50e8c7ba8033f378517dbf772ec0bf3f590f1375384068a2f76de9438c8f39ba"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-mac-x64.zip",
+      "bytes": 140044033,
+      "sha256": "65e76c4cc951930e7a64f9974c42c4ebeae734205e8e3c89c9c859d56629944c"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-win-x64-portable.exe",
+      "bytes": 129722192,
+      "sha256": "414b955cdf419bb159b7f54835296610dd51558ac2eda3f85bb3e40685eb32bc"
+    },
+    {
+      "file": "Mindmap-Desktop-0.1.4-win-x64-setup.exe",
+      "bytes": 140094208,
+      "sha256": "601bfe4d2ec617ff162d0bbb349580d3a2bbce45cd6b5eda9f433dc07070f8e7"
     }
   ],
-  "build": {
-    "product": "mindmap-desktop",
-    "version": "0.1.0",
-    "buildId": "fc9dac5d-3fa7-4253-8ff2-a7f7b5c021db",
-    "builtAt": "2026-12-29T03:52:48.801Z",
-    "platform": "linux",
-    "arch": "x64",
-    "engineCommit": "bc7fa53cb42f5ed0fbb19eb1a6dda0a6532acf82",
-    "engineSourceDirty": false,
-    "workerSha256": "4abfee74c0668b47112fea7d0c8a81dbf2ba45b40aa8cd1685f9615d3c7e7a35",
-    "licensePublicKeySha256": "f941c5e1d1b8efd78a482e1f273795dbddff77232a25c3a6b20e82bc968725d8",
-    "imageMathExcluded": true
-  },
-  "customerDocuments": [
-    "CUSTOMER-GUIDE.md",
-    "LICENSE",
-    "CREDITS.md"
+  "builds": [
+    {
+      "product": "mindmap-desktop",
+      "version": "0.1.4",
+      "buildId": "1e0f05b8-a3ec-4452-a638-b61b5f9f64e7",
+      "builtAt": "2026-12-29T13:12:35.106Z",
+      "platform": "linux",
+      "arch": "x64",
+      "engineCommit": "8d3ff9fee159cf34a67348bb0bdfb1410f124fe2",
+      "engineSourceDirty": false,
+      "workerSha256": "3ef53676ae309ee24109c3915ef36456bdd0be3473b373ac87f656910cb4784f",
+      "licensePublicKeySha256": "f941c5e1d1b8efd78a482e1f273795dbddff77232a25c3a6b20e82bc968725d8",
+      "imageMathExcluded": true
+    },
+    {
+      "product": "mindmap-desktop",
+      "version": "0.1.4",
+      "buildId": "31f8e5e5-01c2-4d58-be46-303d83342ca7",
+      "builtAt": "2026-12-29T13:11:59.644Z",
+      "platform": "darwin",
+      "arch": "arm64",
+      "engineCommit": "8d3ff9fee159cf34a67348bb0bdfb1410f124fe2",
+      "engineSourceDirty": false,
+      "workerSha256": "6b83a3361f00ad640d177776ab96566fae492663f31edbcb2fe3033b70c67bfe",
+      "licensePublicKeySha256": "f941c5e1d1b8efd78a482e1f273795dbddff77232a25c3a6b20e82bc968725d8",
+      "imageMathExcluded": true
+    },
+    {
+      "product": "mindmap-desktop",
+      "version": "0.1.4",
+      "buildId": "2b10ce1f-14f9-4212-a8ec-3a6ec6662e48",
+      "builtAt": "2026-12-29T13:38:04.214Z",
+      "platform": "darwin",
+      "arch": "x64",
+      "engineCommit": "8d3ff9fee159cf34a67348bb0bdfb1410f124fe2",
+      "engineSourceDirty": false,
+      "workerSha256": "5f1b199439f2809ace2b17d9f82f7395fad987e68a5e668dce6b787a9a88f12f",
+      "licensePublicKeySha256": "f941c5e1d1b8efd78a482e1f273795dbddff77232a25c3a6b20e82bc968725d8",
+      "imageMathExcluded": true
+    },
+    {
+      "product": "mindmap-desktop",
+      "version": "0.1.4",
+      "buildId": "bc9e558f-93cf-4df9-93d6-9c3b40d54648",
+      "builtAt": "2026-12-29T13:12:50.345Z",
+      "platform": "win32",
+      "arch": "x64",
+      "engineCommit": "8d3ff9fee159cf34a67348bb0bdfb1410f124fe2",
+      "engineSourceDirty": false,
+      "workerSha256": "b831aebdff235dd5dd60ad53f81c2132f73c6df194c09005e6654b2f463cef66",
+      "licensePublicKeySha256": "74165e0c924bbb8dab6551d9a96dcc5623343bdb03de3b37839451ac9dbcc880",
+      "imageMathExcluded": true
+    }
   ]
 }

@@ -4,7 +4,7 @@
 
 **Local memory. Verifiable answers.** Mindmap Desktop is a commercial local-first workspace for indexing document folders, finding exact source lines, and rendering focused visual maps. Source documents stay in their chosen folders.
 
-[Become a Founding Supporter](https://buy.stripe.com/28EaEXenH8EHeWJ8t65gc01) · [Download Linux 0.1.3](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.3/Mindmap-Desktop-0.1.3-linux-x64.tar.gz) · [Customer guide](CUSTOMER-GUIDE.md)
+[Become a Founding Supporter](https://buy.stripe.com/28EaEXenH8EHeWJ8t65gc01) · [Download for Windows, macOS, and Linux](https://github.com/peterfulco/mindmap-desktop/releases/latest) · [Customer guide](CUSTOMER-GUIDE.md)
 
 ## Founding Supporter
 
@@ -18,30 +18,49 @@
 - Local document indexing and managed map library
 - Exact source-line search with SHA-256 freshness verification
 - Focused visual maps with source evidence kept authoritative
-- Self-contained Electron, Python runtime, and engine worker
+- Genuine per-file build progress with elapsed time and estimated remaining time
+- Self-contained Electron, Python runtime, and native engine worker on every OS
 - Light/dark/system appearance and responsive layouts
 - Working cancellation and offline signed activation
 
-## Current release
+## Current release: 0.1.4 (Windows, macOS, Linux)
 
-`Mindmap Desktop 0.1.3 — Linux x64`
+| Platform | Downloads |
+| --- | --- |
+| **Windows 10/11 x64** | [NSIS installer](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-win-x64-setup.exe) · [Portable executable](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-win-x64-portable.exe) |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-mac-arm64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-mac-arm64.zip) |
+| **macOS Intel (x64)** | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-mac-x64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-mac-x64.zip) |
+| **Linux x64** | [AppImage](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-linux-x86_64.AppImage) · [tar.gz](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.1.4/Mindmap-Desktop-0.1.4-linux-x64.tar.gz) |
 
-```text
-SHA-256: a6cba9f1bd50886abf5085faa1f2ebb42d77ac8f65e5df4c11d8d4c3480fc0d2
-```
+[All builds and release notes](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.1.4) · [SHA256SUMS.txt](https://github.com/peterfulco/mindmap-desktop/releases/latest/download/SHA256SUMS.txt)
 
-Download the archive and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.1.3), place them in the same directory, and run:
+### Windows
 
-```bash
-sha256sum -c SHA256SUMS.txt
-```
+1. Verify the installer or portable executable with PowerShell: `Get-FileHash .\Mindmap-Desktop-0.1.4-win-x64-setup.exe -Algorithm SHA256` and compare it with `SHA256SUMS.txt`.
+2. Run the NSIS setup for a per-user installation with Start Menu and Desktop shortcuts (no administrator required), or run the portable executable directly.
+3. Windows and macOS builds are currently unsigned. If SmartScreen appears after you have verified the checksum, choose **More info → Run anyway**.
 
-Then extract the archive, enter the extracted directory, and run `./mindmap-desktop`. Select the `.mindmap-license` file delivered to your checkout email.
+### macOS
+
+1. Choose the **Apple Silicon** build for M-series Macs or the **Intel** build for x64 Macs.
+2. Verify with `shasum -a 256 Mindmap-Desktop-0.1.4-mac-arm64.dmg` (or the Intel filename) against `SHA256SUMS.txt`.
+3. Open the DMG and drag **Mindmap Desktop** into Applications, or extract the ZIP.
+4. Because the app is unsigned, Control-click **Mindmap Desktop** and choose **Open** the first time after verifying the checksum.
+
+### Linux
+
+1. Place the AppImage or tar.gz beside `SHA256SUMS.txt` and run `sha256sum -c SHA256SUMS.txt` (check the line for your downloaded file).
+2. AppImage: `chmod +x Mindmap-Desktop-0.1.4-linux-x86_64.AppImage && ./Mindmap-Desktop-0.1.4-linux-x86_64.AppImage`.
+3. tar.gz: extract into an empty folder, enter it, and run `./mindmap-desktop`.
+
+### Activate
+
+Select the `.mindmap-license` file delivered to your checkout email. Activation is verified locally and works offline.
 
 ## Source and supply-chain boundaries
 
 This public repository contains release documentation, public assets, checksums, and binary releases. Proprietary desktop and fulfillment source is maintained separately in a private repository. The Apache-2.0 engine license and NOTICE are included in every package.
 
-Production packages disable Node escape hatches, only load application code from ASAR, use default-deny Chromium permissions except sanitized clipboard writes, and enable ASAR integrity validation on supported macOS and Windows targets. Private signing keys are never bundled.
+Production packages disable Node escape hatches, only load application code from ASAR, use default-deny Chromium permissions except sanitized clipboard writes, and enable ASAR integrity validation on supported macOS and Windows targets. Private signing keys are never bundled. Native Windows, macOS, and Linux artifacts are built on native CI runners with platform-specific engine workers and verified Electron fuses.
 
 See [LICENSE](LICENSE), [CREDITS.md](CREDITS.md), and [release provenance](release-manifest.json).

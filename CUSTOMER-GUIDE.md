@@ -2,31 +2,39 @@
 
 Mindmap Desktop is a commercial local-first workspace for indexing document folders, finding exact source lines, and rendering focused visual maps. Source documents remain in their chosen folders.
 
-## Linux x64 quick start
+## Quick start by platform
 
-1. Verify the downloaded archive using `SHA256SUMS.txt`.
-2. Extract `Mindmap-Desktop-<version>-linux-x64.tar.gz` into a new, empty folder.
-3. Open the extracted `Mindmap-Desktop-<version>-linux-x64` directory and run `mindmap-desktop`:
+### Windows
 
-   ```bash
-   cd Mindmap-Desktop-<version>-linux-x64
-   ./mindmap-desktop
-   ```
+1. Verify the `.exe` with `Get-FileHash <file> -Algorithm SHA256` against `SHA256SUMS.txt`.
+2. Run `Mindmap-Desktop-<version>-win-x64-setup.exe` for a per-user installation with Start Menu and Desktop shortcuts, or run the portable executable directly.
+3. After verifying the checksum, choose **More info → Run anyway** if SmartScreen appears (builds are currently unsigned).
 
-4. On the activation screen, select the `.mindmap-license` file delivered with your purchase or trial.
-5. Choose **Build a new map** and select a document folder.
+### macOS (Apple Silicon or Intel)
 
-The archive includes the Electron application, Python runtime, and Mindmap engine worker. A separate Python installation is not required.
+1. Download the `mac-arm64` build for Apple Silicon or the `mac-x64` build for Intel Macs.
+2. Verify with `shasum -a 256 <downloaded-file>` against `SHA256SUMS.txt`.
+3. Open the DMG and drag **Mindmap Desktop** to Applications, or extract the ZIP.
+4. Control-click **Mindmap Desktop** and choose **Open** on first launch (unsigned build).
+
+### Linux
+
+1. Verify the download with `sha256sum -c SHA256SUMS.txt` beside the downloaded file.
+2. AppImage: `chmod +x Mindmap-Desktop-<version>-linux-x86_64.AppImage` and run it.
+3. tar.gz: extract into an empty folder, enter it, and run `./mindmap-desktop`.
+
+All packages include the Electron application, native Python runtime, and Mindmap engine worker for that OS/architecture. A separate Python installation is not required on any platform.
+
+## Activate and build a map
+
+1. On the activation screen, select the `.mindmap-license` file delivered with your purchase or trial.
+2. Choose **Build a new map** and select a document folder.
+3. Watch genuine per-file progress (percent, files processed/total, elapsed, and estimated remaining time). **Stop build** cancels safely.
+4. Use **Exact search** for literal source lines or **Focused view** for a visual map.
 
 ## Verify a download
 
-Place the archive and `SHA256SUMS.txt` in the same folder, then run:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-The result must report `OK` for the downloaded archive.
+Checksums for every platform are in `SHA256SUMS.txt` on the release page. Use `Get-FileHash` on Windows, `shasum -a 256` on macOS, or `sha256sum` on Linux, and compare the value for your exact filename.
 
 ## Activation and privacy
 
