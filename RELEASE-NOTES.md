@@ -1,4 +1,4 @@
-# Mindmap Desktop 0.1.0 — Founding Supporter Release
+# Mindmap Desktop 0.1.1 — Founding Supporter Release
 
 First commercial Linux x64 release of the local-first Mindmap Desktop workspace.
 
@@ -35,7 +35,7 @@ First commercial Linux x64 release of the local-first Mindmap Desktop workspace.
 ## Download verification
 
 ```text
-c497b2f6d5ca9894cb56bae283caaba79ea8864517c4166b02f3bfc33c3b4266  Mindmap-Desktop-0.1.0-linux-x64.tar.gz
+56197ddfef0dba9e88e9280c93fd4177f8f8c542745c0d835b8c3f6ab283e6cf  Mindmap-Desktop-0.1.1-linux-x64.tar.gz
 ```
 
 Place `SHA256SUMS.txt` beside the archive and run `sha256sum -c SHA256SUMS.txt`.
