@@ -1,0 +1,29 @@
+{
+  "product": "Mindmap Desktop",
+  "version": "0.1.0",
+  "artifacts": [
+    {
+      "file": "Mindmap-Desktop-0.1.0-linux-x64.tar.gz",
+      "bytes": 143151530,
+      "sha256": "c497b2f6d5ca9894cb56bae283caaba79ea8864517c4166b02f3bfc33c3b4266"
+    }
+  ],
+  "build": {
+    "product": "mindmap-desktop",
+    "version": "0.1.0",
+    "buildId": "fc9dac5d-3fa7-4253-8ff2-a7f7b5c021db",
+    "builtAt": "2026-12-29T03:52:48.801Z",
+    "platform": "linux",
+    "arch": "x64",
+    "engineCommit": "bc7fa53cb42f5ed0fbb19eb1a6dda0a6532acf82",
+    "engineSourceDirty": false,
+    "workerSha256": "4abfee74c0668b47112fea7d0c8a81dbf2ba45b40aa8cd1685f9615d3c7e7a35",
+    "licensePublicKeySha256": "f941c5e1d1b8efd78a482e1f273795dbddff77232a25c3a6b20e82bc968725d8",
+    "imageMathExcluded": true
+  },
+  "customerDocuments": [
+    "CUSTOMER-GUIDE.md",
+    "LICENSE",
+    "CREDITS.md"
+  ]
+}

@@ -1,0 +1,27 @@
+# Credits and component provenance
+
+## Commercial desktop
+
+Mindmap Desktop's Electron shell, signed offline activation, map library, interface, and commercial packaging are proprietary to peterfulco.
+
+## Open engine
+
+The included `mindmap_original` engine is Apache-2.0 licensed. Its LICENSE and NOTICE files are packaged under `resources/engine/` in distribution builds. Engine behavior is accessed through the local worker without changing source documents.
+
+## Application dependencies
+
+- Electron 45.8.2 — MIT
+- React and React DOM 19.2.0 — MIT
+- Vite 7.3.8 — MIT
+- TypeScript 5.9.3 — Apache-2.0
+- Electron Builder 26.18.0 — MIT
+- Electron Fuses 1.8.0 — MIT
+- Wrangler 4.177.0 — MIT or Apache-2.0
+- Playwright 1.56.1 — Apache-2.0
+- Vitest 4.1.12 — MIT
+
+## Frozen worker
+
+The Linux worker is built with PyInstaller 6.22.3 and Pillow 13.0.0. OSV checks found no findings for the pinned PyInstaller, hooks, packaging, setuptools, or altgraph versions. Pillow has [GHSA-rr9w-vmjp-9cg9](https://api.osv.dev/v1/vulns/GHSA-rr9w-vmjp-9cg9), a moderate ImageMath divide/modulo issue with no fixed release at build time. Mindmap does not call ImageMath, and `PIL.ImageMath` is explicitly excluded from the frozen worker. Focus rendering and exact search are tested after exclusion.
+
+No private signing key is included in the application or its packages.
