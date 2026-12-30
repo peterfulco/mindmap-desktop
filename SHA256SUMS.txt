@@ -1,1 +1,11 @@
-c497b2f6d5ca9894cb56bae283caaba79ea8864517c4166b02f3bfc33c3b4266  Mindmap-Desktop-0.1.0-linux-x64.tar.gz
+c6774c897fa2ee06e07e87124c8b04bbebc68d644d647496e3e6ff706a57bd3e  CREDITS.md
+7fd5b53626b6d62dea5aee5a07b71447ba873f461670f3c8bd6b768268e39454  CUSTOMER-GUIDE.md
+a523db928bf23ab00540e990085a6f6e3a7cfcf5e4466227ffe0d2e3573d05ea  LICENSE
+2f7bbe495945b9d1755d637a4d197df5ee30f0f261d62b02ec54c7e8fae8fc49  Mindmap-Desktop-0.2.0-linux-x64.tar.gz
+54428c5f04888b67b9076debbf08f5dc8cef35df63f4d6bb57b03c09f2d77bcd  Mindmap-Desktop-0.2.0-linux-x86_64.AppImage
+c569fd1f6b90fc81186fc8e68a8bbea9ce4200876d2ef980f2b5bedd7ec8e0c4  Mindmap-Desktop-0.2.0-mac-arm64.dmg
+3b173fbd6af7bdc3bc40c74a0c63cbd67e5af26550773ba516db68a33493f263  Mindmap-Desktop-0.2.0-mac-arm64.zip
+94f6a0169f70129027c8a01972ab6abe03ff2ff1cb195c0c71fda0d5c6155b8c  Mindmap-Desktop-0.2.0-mac-x64.dmg
+96ffb6af136e0e75ef899c8131db7d310123117bda3c2b3304e727baf451eeb6  Mindmap-Desktop-0.2.0-mac-x64.zip
+40a30e336f1360ea8deb82e636b87a685ebb23983efe651a3bc7f126c2c1a2d3  Mindmap-Desktop-0.2.0-win-x64-portable.exe
+d5a5cf56bacb9136da5d39efa6e1f0983413d5f7f7c2b0d897b2d2f6d35b28f9  Mindmap-Desktop-0.2.0-win-x64-setup.exe

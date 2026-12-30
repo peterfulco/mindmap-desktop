@@ -1,43 +1,54 @@
-# Mindmap Desktop 0.1.3 — Founding Supporter Release
+# Mindmap Desktop 0.2.0 — Stable Local Workspace
 
-First commercial Linux x64 release of the local-first Mindmap Desktop workspace.
+Mindmap Desktop 0.2.0 is the validated multi-platform local-first workspace for document indexing, exact source-line retrieval, focused visual maps, signed offline activation, and transparent token-savings metering.
 
 ## Included
 
-- Managed local document maps
-- Exact source-line search with SHA-256 freshness checks
-- Focused PNG map rendering
-- Signed offline Professional activation
-- Light, dark, and system appearance settings
-- Responsive desktop and narrow-screen layouts
-- Self-contained Electron, Python runtime, and engine worker
-- Customer guide, commercial license, component credits, and build provenance
+- Managed local maps with bounded content-composition overviews
+- Exact source-line search with SHA-256 verification
+- Focused PNG rendering with authoritative source references
+- Real per-stage build progress and persistent, atomic analysis-cache checkpoints
+- Byte-equivalent cancel/resume indexing and unchanged-file cache reuse
+- Signed offline Professional and trial activation, including optional installation binding
+- Seller authority helpers and provider-neutral fulfillment options
+- Token-savings history with exact bytes, tokenizer measurements, estimates, and optional user-configured price equivalents kept distinct
+- Light, dark, and system appearance settings, reduced motion, and responsive layouts
+- Self-contained Electron, Python runtime, and engine worker for Linux x64, Windows x64, Intel macOS, and Apple Silicon
 
-## Release protection
-
-- RunAsNode, Node environment options, and Node CLI inspection disabled
-- Application loading restricted to ASAR
-- Cookie encryption enabled
-- Default-deny Chromium permissions with a sanitized clipboard-write exception
-- ASAR integrity validation configured for supported macOS and Windows builds
-- Public verification key only; no private signing keys or customer licenses in the archive
+Source documents stay in their original folders. Removing a map removes its generated index, not the source folder.
 
 ## Verification
 
-- 45 unit and integration tests passed
-- Production renderer checks passed with zero console errors
-- Extracted-package activation, indexing, exact search, focus, settings, and deactivation passed
-- Stripe signature, paid-session threshold, D1 replay, Gmail attachment, and desktop license verification passed in the real local Cloudflare runtime
-- Dependency audit: 0 vulnerabilities
-- Engine worker SHA-256: `4abfee74c0668b47112fea7d0c8a81dbf2ba45b40aa8cd1685f9615d3c7e7a35`
-- Startup comparison: 202.5 ms baseline median versus 210.3 ms hardened median; engine worker and renderer bundle code remained byte-identical
+- Native CI run `52693422623`: Linux x64, Windows x64, Intel macOS, and Apple Silicon passed.
+- Engine: 173 tests passed with 12 platform-specific skips; self-check, version, and strict public audits passed.
+- Desktop: 271 tests passed in the final pre-lifecycle full local suite, including packaged quit coverage.
+- Public Linux archive: checksum-verified before extraction; packaged activation, build, overview, exact search, focused rendering, settings, and deactivation passed.
+- Dependency audit: 0 vulnerabilities.
+- Real `/mnt/d` build completed successfully with an empty error log:
+  - 886,417 documents: 686,159 readable and 200,258 binary
+  - 1,472,771 nodes
+  - 11,489,035 relationships
+  - 204,464 clusters
+  - 2,400,433,138-byte index
+  - 406,026,849-byte persistent analysis cache
+  - Final save progress at 24,440.8 seconds
+- Independent index SHA-256 and returned graph digest both equal `30243d38aa27d6900fd8881d1c35f0d655a6265f0997757505c4ae754817e834`.
+- Full-index overview reload returned the identical aggregate summary in 28.338 seconds.
+- Full-drive exact search for the absent-query control `commercial evidence` completed with `ok: true`, zero matches, and a 52-byte result in 119m7.282s. Positive exact-match behavior and source-line text were verified in the real packaged build/search workflows on both source and frozen engines.
+- Full-drive focused rendering for `Mindmap` completed with `ok: true` in 122m22.508s. The 1,152×374 PNG contains seven selected source regions and five explicitly marked gaps; image SHA-256 is `a918939dc8dd9298dddcb96928f9bd6f725f9dde66c63244efbe194e100199e5`, and sidecar SHA-256 is `0e40ad75b95144bbe3d46acb786dca964554b440d768195115c6d31a8ba1546a`. The image was visually inspected and the sidecar marks it non-authoritative, with exact source lines retained as authoritative evidence.
+- Real 0.3.0 UI registration smoke check confirmed the completed `d` map, cached overview, job metadata, and settings.
 
-## Download verification
+## Release protection
 
-```text
-a6cba9f1bd50886abf5085faa1f2ebb42d77ac8f65e5df4c11d8d4c3480fc0d2  Mindmap-Desktop-0.1.3-linux-x64.tar.gz
-```
+- RunAsNode, Node environment options, and Node CLI inspection disabled.
+- Application loading restricted to ASAR; Electron fuses verified.
+- Default-deny Chromium permissions with a sanitized clipboard-write exception.
+- ASAR integrity validation configured for supported macOS and Windows builds.
+- Public verification key only; private signing keys and customer licenses are excluded from packages.
+- `PIL.ImageMath` is excluded from frozen workers. Pillow 13.0.0 remains pinned because the checked ImageMath advisory had no patched release; focused rendering and exact search were tested with the exclusion.
 
-Place `SHA256SUMS.txt` beside the archive and run `sha256sum -c SHA256SUMS.txt`.
+## Downloads and verification
 
-Linux x64 is the verified target in this release. Windows packaging configuration is present but has not been executed on Windows.
+Download the artifact for your platform together with `SHA256SUMS.txt` and `release-manifest.json`. Verify the exact filename and SHA-256 before installation. The manifest records every platform artifact, dependency lock, engine commit, worker hash, and build provenance.
+
+The 0.2.0 packages are unsigned. Windows SmartScreen and macOS Gatekeeper can display publisher warnings. Production Windows signing and Apple signing/notarization credentials remain external release infrastructure tasks. External customer beta feedback also remains a separate validation activity.
