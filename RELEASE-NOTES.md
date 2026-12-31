@@ -40,7 +40,7 @@ Mindmap Desktop 0.4.1 is a visual-refinement prerelease built on the native docu
 - The final packaged Linux workflow passed with **0 console errors and 0 network requests** and left the original package byte-identical after isolated verification.
 - All four builds use clean engine commit `3f64f5766213514fd054a2d1001beb74555cf595` and share one dependency-lock and engine compatibility contract.
 
-## Start in three steps
+## Start in four steps
 
 1. Download your package and `SHA256SUMS.txt` into the same folder.
 2. Verify the exact filename:
@@ -58,16 +58,17 @@ Mindmap Desktop 0.4.1 is a visual-refinement prerelease built on the native docu
    Get-FileHash -Algorithm SHA256 .\Mindmap-Desktop-0.4.1-win-x64-setup.exe
    ```
 3. Open the app, select your `.mindmap-license` file, then choose **Build a new map** and select a document folder.
+4. Set up the required agent skill using **Required: Mindmap Desktop for your agent** below.
 
 Use the Intel macOS filename when appropriate. Compare every hash with the exact filename entry before installation.
 
-## Optional: Mindmap Original for your agent
+## Required: Mindmap Desktop for your agent
 
-1. Create `~/.agents/skills/mindmap-original/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-original\` on Windows.
+1. Create `~/.agents/skills/mindmap-desktop/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-desktop\` on Windows.
 2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/STANDING-RULE.md) into that folder.
-3. Run `/skill:mindmap-original` and approve the `AGENTS.md` you want to update.
+3. Run `/skill:mindmap-desktop` and approve the `AGENTS.md` you want to update.
 
-The skill places one managed Original block above your existing rules and preserves all other content byte-for-byte. It has explicit priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `mindmap-original` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
+The skill places one managed Desktop block above your existing rules and preserves all other content byte-for-byte. It has explicit priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `Mindmap Desktop` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
 
 ## Installation status
 

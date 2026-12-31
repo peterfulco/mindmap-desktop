@@ -61,7 +61,7 @@
 - Clear primary actions, explicit job states, and supervised Stop/cancel behavior
 - Offline token-savings history with measured and estimated values kept distinct
 
-## Start in three steps
+## Start in four steps
 
 1. **Download** your platform package above, together with `SHA256SUMS.txt`.
 2. **Verify it** against the exact filename in `SHA256SUMS.txt`:
@@ -79,20 +79,21 @@
    sha256sum -c --ignore-missing SHA256SUMS.txt
    ```
 3. **Open and activate.** Start the app, select your `.mindmap-license` file, then choose **Build a new map** and select a document folder.
+4. **Set up the required agent skill** using **Required: Mindmap Desktop for your agent** below.
 
 On Windows, run setup or the portable executable. On macOS, open the DMG and drag **Mindmap Desktop** into **Applications**; use the Intel filename when needed. On Linux, make the AppImage executable and run it, or extract the tar.gz into an empty folder and run `./mindmap-desktop` from the extracted directory.
 
 Windows and macOS prerelease packages are unsigned. SmartScreen or Gatekeeper may warn; verify the checksum before approving installation. Activation verifies the license locally and works offline.
 
-## Optional: Mindmap Original for your agent
+## Required: Mindmap Desktop for your agent
 
-Install the optional [Kimi Code skill](skills/mindmap-original/SKILL.md) to put the Mindmap Original standing rule first in an approved `AGENTS.md` while preserving your existing rules:
+Install the required [Kimi Code skill](skills/mindmap-desktop/SKILL.md) to put the Mindmap Desktop standing rule first in an approved `AGENTS.md` while preserving your existing rules:
 
-1. Create `~/.agents/skills/mindmap-original/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-original\` on Windows.
+1. Create `~/.agents/skills/mindmap-desktop/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-desktop\` on Windows.
 2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/STANDING-RULE.md) into that folder.
-3. Run `/skill:mindmap-original` and approve the target `AGENTS.md`.
+3. Run `/skill:mindmap-desktop` and approve the target `AGENTS.md`.
 
-The managed block takes priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `mindmap-original` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
+The managed block takes priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `Mindmap Desktop` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
 
 ## Founding Supporter
 
