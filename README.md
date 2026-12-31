@@ -61,55 +61,38 @@
 - Clear primary actions, explicit job states, and supervised Stop/cancel behavior
 - Offline token-savings history with measured and estimated values kept distinct
 
-## Quick start
+## Start in three steps
 
-### Windows
+1. **Download** your platform package above, together with `SHA256SUMS.txt`.
+2. **Verify it** against the exact filename in `SHA256SUMS.txt`:
 
-1. Download the installer or portable executable and `SHA256SUMS.txt`.
-2. Verify the exact filename with PowerShell:
-
+   Windows PowerShell:
    ```powershell
    Get-FileHash -Algorithm SHA256 .\Mindmap-Desktop-0.4.1-win-x64-setup.exe
    ```
-
-3. Compare the hash with `SHA256SUMS.txt`, then run setup or the portable executable.
-
-The installer creates Start Menu and Desktop shortcuts for the current user; administrator privileges are not required.
-
-### macOS
-
-1. Choose the Apple Silicon or Intel package and download `SHA256SUMS.txt`.
-2. Verify the package:
-
+   macOS:
    ```bash
    shasum -a 256 Mindmap-Desktop-0.4.1-mac-arm64.dmg
    ```
-
-3. Compare the result with the exact filename entry, open the DMG, and drag **Mindmap Desktop** into **Applications**.
-
-### Linux
-
-1. Download the AppImage or tar.gz and `SHA256SUMS.txt` into the same folder.
-2. Verify the downloaded files:
-
+   Linux:
    ```bash
    sha256sum -c --ignore-missing SHA256SUMS.txt
    ```
+3. **Open and activate.** Start the app, select your `.mindmap-license` file, then choose **Build a new map** and select a document folder.
 
-3. For the AppImage:
+On Windows, run setup or the portable executable. On macOS, open the DMG and drag **Mindmap Desktop** into **Applications**; use the Intel filename when needed. On Linux, make the AppImage executable and run it, or extract the tar.gz into an empty folder and run `./mindmap-desktop` from the extracted directory.
 
-   ```bash
-   chmod +x Mindmap-Desktop-0.4.1-linux-x86_64.AppImage
-   ./Mindmap-Desktop-0.4.1-linux-x86_64.AppImage
-   ```
+Windows and macOS prerelease packages are unsigned. SmartScreen or Gatekeeper may warn; verify the checksum before approving installation. Activation verifies the license locally and works offline.
 
-   For tar.gz, extract it into an empty folder and run `./mindmap-desktop` from the extracted application directory.
+## Optional: Mindmap Original for your agent
 
-**Signing status:** Windows and macOS prerelease packages are currently unsigned. SmartScreen or Gatekeeper can display publisher warnings. Verify the checksum before deciding whether to approve installation.
+Install the optional [Kimi Code skill](skills/mindmap-original/SKILL.md) to put the Mindmap Original standing rule first in an approved `AGENTS.md` while preserving your existing rules:
 
-### Activate
+1. Create `~/.agents/skills/mindmap-original/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-original\` on Windows.
+2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/STANDING-RULE.md) into that folder.
+3. Run `/skill:mindmap-original` and approve the target `AGENTS.md`.
 
-Select the `.mindmap-license` file delivered after purchase or with your trial. Signature verification and activation happen locally and work offline.
+The managed block takes priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `mindmap-original` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
 
 ## Founding Supporter
 
