@@ -1,54 +1,73 @@
-# Mindmap Desktop 0.2.0 — Stable Local Workspace
+# Mindmap Desktop 0.4.1
 
-Mindmap Desktop 0.2.0 is the validated multi-platform local-first workspace for document indexing, exact source-line retrieval, focused visual maps, signed offline activation, and transparent token-savings metering.
+**Local memory. Verifiable answers.**
 
-## Included
+Mindmap Desktop 0.4.1 is a visual-refinement prerelease built on the native document, structured-evidence, and scan-job capabilities introduced in 0.4.0. It includes self-contained Windows, macOS, and Linux packages with offline activation, the Python runtime, and the Mindmap engine.
 
-- Managed local maps with bounded content-composition overviews
-- Exact source-line search with SHA-256 verification
-- Focused PNG rendering with authoritative source references
-- Real per-stage build progress and persistent, atomic analysis-cache checkpoints
-- Byte-equivalent cancel/resume indexing and unchanged-file cache reuse
-- Signed offline Professional and trial activation, including optional installation binding
-- Seller authority helpers and provider-neutral fulfillment options
-- Token-savings history with exact bytes, tokenizer measurements, estimates, and optional user-configured price equivalents kept distinct
-- Light, dark, and system appearance settings, reduced motion, and responsive layouts
-- Self-contained Electron, Python runtime, and engine worker for Linux x64, Windows x64, Intel macOS, and Apple Silicon
+## Downloads
 
-Source documents stay in their original folders. Removing a map removes its generated index, not the source folder.
+| Platform | Architecture | Packages |
+| --- | --- | --- |
+| Windows 10/11 | x64 | [Installer](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-win-x64-setup.exe) · [Portable](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-win-x64-portable.exe) |
+| macOS — Apple Silicon | arm64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-arm64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-arm64.zip) |
+| macOS — Intel | x64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-x64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-x64.zip) |
+| Linux | x64 | [AppImage](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-linux-x86_64.AppImage) · [tar.gz](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-linux-x64.tar.gz) |
 
-## Verification
+[Release manifest](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/release-manifest.json) · [SHA-256 checksums](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SHA256SUMS.txt) · [Customer guide](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/CUSTOMER-GUIDE.md)
 
-- Native CI run `52693422623`: Linux x64, Windows x64, Intel macOS, and Apple Silicon passed.
-- Engine: 173 tests passed with 12 platform-specific skips; self-check, version, and strict public audits passed.
-- Desktop: 271 tests passed in the final pre-lifecycle full local suite, including packaged quit coverage.
-- Public Linux archive: checksum-verified before extraction; packaged activation, build, overview, exact search, focused rendering, settings, and deactivation passed.
-- Dependency audit: 0 vulnerabilities.
-- Real `/mnt/d` build completed successfully with an empty error log:
-  - 886,417 documents: 686,159 readable and 200,258 binary
-  - 1,472,771 nodes
-  - 11,489,035 relationships
-  - 204,464 clusters
-  - 2,400,433,138-byte index
-  - 406,026,849-byte persistent analysis cache
-  - Final save progress at 24,440.8 seconds
-- Independent index SHA-256 and returned graph digest both equal `30243d38aa27d6900fd8881d1c35f0d655a6265f0997757505c4ae754817e834`.
-- Full-index overview reload returned the identical aggregate summary in 28.338 seconds.
-- Full-drive exact search for the absent-query control `commercial evidence` completed with `ok: true`, zero matches, and a 52-byte result in 119m7.282s. Positive exact-match behavior and source-line text were verified in the real packaged build/search workflows on both source and frozen engines.
-- Full-drive focused rendering for `Mindmap` completed with `ok: true` in 122m22.508s. The 1,152×374 PNG contains seven selected source regions and five explicitly marked gaps; image SHA-256 is `a918939dc8dd9298dddcb96928f9bd6f725f9dde66c63244efbe194e100199e5`, and sidecar SHA-256 is `0e40ad75b95144bbe3d46acb786dca964554b440d768195115c6d31a8ba1546a`. The image was visually inspected and the sidecar marks it non-authoritative, with exact source lines retained as authoritative evidence.
-- Real 0.3.0 UI registration smoke check confirmed the completed `d` map, cached overview, job metadata, and settings.
+## Refined in 0.4.1
 
-## Release protection
+- **Readable metadata:** tertiary text now targets at least 4.5:1 contrast against its actual background in both light and dark themes.
+- **Clear action hierarchy:** existing-source dialogs emphasize Open latest map when available, or Review scan jobs when only resumable work exists.
+- **Consistent narrow-screen actions:** dialog actions and the full-width Cancel control remain aligned at mobile widths.
+- **Visible errors:** workspace error banners remain visible when results are scrolled.
+- **Expanded visual verification:** 15 renderer checks cover contrast, keyboard focus, disabled builds, desktop and narrow layouts, source dialogs, search errors, empty and loading states, settings, and activation.
 
-- RunAsNode, Node environment options, and Node CLI inspection disabled.
-- Application loading restricted to ASAR; Electron fuses verified.
-- Default-deny Chromium permissions with a sanitized clipboard-write exception.
-- ASAR integrity validation configured for supported macOS and Windows builds.
-- Public verification key only; private signing keys and customer licenses are excluded from packages.
-- `PIL.ImageMath` is excluded from frozen workers. Pillow 13.0.0 remains pinned because the checked ImageMath advisory had no patched release; focused rendering and exact search were tested with the exclusion.
+## Established capabilities
 
-## Downloads and verification
+- Exact source-line search with SHA-256 freshness verification and offline PDF/DOCX extraction.
+- Optional `REQUIREMENT_CODE` answers backed by verified evidence and mandatory abstention on ambiguous or missing evidence.
+- Completed, paused, interrupted, unavailable, and cache-only job discovery, with resume, recovery, freshness, and new-snapshot workflows.
+- Relocated-source matching and verified cache reuse across mount paths and operating systems.
+- Focused visual maps, supervised cancellation, offline token-savings history, and signed offline activation.
 
-Download the artifact for your platform together with `SHA256SUMS.txt` and `release-manifest.json`. Verify the exact filename and SHA-256 before installation. The manifest records every platform artifact, dependency lock, engine commit, worker hash, and build provenance.
+## Verification completed
 
-The 0.2.0 packages are unsigned. Windows SmartScreen and macOS Gatekeeper can display publisher warnings. Production Windows signing and Apple signing/notarization credentials remain external release infrastructure tasks. External customer beta feedback also remains a separate validation activity.
+- Linux x64, Windows x64, Intel macOS, and Apple Silicon native CI jobs passed.
+- Every platform passed unit tests, dependency audit, frozen-engine checks, packaging, compatibility checks, isolated packaged runtime verification, Electron fuse verification, and artifact upload.
+- Local Desktop suite: **316 passed, 1 skipped**. Dependency audit: **0 vulnerabilities**.
+- All **15 renderer finish checks** passed at desktop and 390-pixel widths with zero console errors.
+- The final packaged Linux workflow passed with **0 console errors and 0 network requests** and left the original package byte-identical after isolated verification.
+- All four builds use clean engine commit `3f64f5766213514fd054a2d1001beb74555cf595` and share one dependency-lock and engine compatibility contract.
+
+## Verify your download
+
+Download your package and `SHA256SUMS.txt` into the same folder.
+
+**Linux:**
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
+**macOS:**
+
+```bash
+shasum -a 256 Mindmap-Desktop-0.4.1-mac-arm64.dmg
+```
+
+Use the Intel filename when appropriate, and compare the result with the exact filename entry in `SHA256SUMS.txt`.
+
+**Windows PowerShell:**
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\Mindmap-Desktop-0.4.1-win-x64-setup.exe
+```
+
+Compare the result with the exact filename entry in `SHA256SUMS.txt` before installation.
+
+## Installation status
+
+Windows and macOS packages in this prerelease are unsigned. SmartScreen or Gatekeeper can display publisher warnings until production signing and notarization are configured. Verify the checksum before deciding whether to approve installation.
+
+[Mindmap Desktop 0.2.0 remains the latest stable release](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.2.0). [Version 0.4.0 remains available](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.0) for customers who need that earlier prerelease.

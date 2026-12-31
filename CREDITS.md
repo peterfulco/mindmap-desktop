@@ -22,6 +22,8 @@ The included `mindmap_original` engine is Apache-2.0 licensed. Its LICENSE and N
 
 ## Frozen worker
 
-The Linux worker is built with PyInstaller 6.22.3 and Pillow 13.0.0. OSV checks found no findings for the pinned PyInstaller, hooks, packaging, setuptools, or altgraph versions. Pillow has [GHSA-rr9w-vmjp-9cg9](https://api.osv.dev/v1/vulns/GHSA-rr9w-vmjp-9cg9), a moderate ImageMath divide/modulo issue with no fixed release at build time. Mindmap does not call ImageMath, and `PIL.ImageMath` is explicitly excluded from the frozen worker. Focus rendering and exact search are tested after exclusion.
+Native workers are built with PyInstaller 6.22.3, Pillow 13.0.0, and pypdf 7.4.2 (BSD-3-Clause). The pypdf wheel was SHA-256/size verified before installation and OSV reported no vulnerabilities for 7.4.2. PDF extraction runs entirely inside the bundled runtime; DOCX extraction uses bounded standard-library ZIP/XML parsing. The required pypdf license text is included verbatim in `THIRD-PARTY-LICENSES.txt`. Structured `exact-fields` lookup is deterministic and uses only SHA-verified local documents.
+
+OSV checks found no findings for the pinned PyInstaller, hooks, packaging, setuptools, or altgraph versions. Pillow has [GHSA-rr9w-vmjp-9cg9](https://api.osv.dev/v1/vulns/GHSA-rr9w-vmjp-9cg9), a moderate ImageMath divide/modulo issue with no fixed release at build time. Mindmap does not call ImageMath, and `PIL.ImageMath` is explicitly excluded from the frozen worker. Focus rendering and exact search are tested after exclusion.
 
 No private signing key is included in the application or its packages.

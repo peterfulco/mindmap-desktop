@@ -44,6 +44,12 @@ Current 0.x packages are unsigned beta builds. Windows SmartScreen and macOS Gat
 
 The archive includes the Electron application, Python runtime, and Mindmap engine worker. A separate Python installation is not required.
 
+## Structured field lookup
+
+In **Exact search**, enable **REQUIREMENT_CODE fast path** and enter project IDs separated by commas. The offline fast path returns a verified answer and source locators only when every requested document is unique and contains one unambiguous current field. It abstains on missing, duplicate, conflicting, malformed, or deprecated-only evidence. No model is called. Disable the fast path to return to ordinary literal exact search.
+
+For enclave, CUI, and other controlled-data deployments, follow `ENCLAVE-DEPLOYMENT.md` for host encryption, access control, audit, media handling, and authorization responsibilities.
+
 ## Map overview
 
 Select **View overview →** beside a map in the side panel. The overview shows readable/binary composition, common file types, and top-level folders using bounded summary rows. New builds store this summary automatically; maps from older versions generate and cache it on the first open. The overview does not render the full graph or generate an image.
@@ -54,11 +60,25 @@ The build banner shows scanning, indexing, document preparation, relationship, c
 
 Desktop builds retain a local analysis cache outside each map's temporary attempt directory. Completed files can be reused after cancellation or failure, and unchanged files can be reused on later builds. Cache checkpoints are atomic; the original source documents are never modified.
 
+## Scan jobs, freshness, and snapshots
+
+Select **Scan jobs** in the side panel to inspect completed, paused, interrupted, active, unavailable, and cache-only jobs. Depending on the job state, you can open a map, pause its build, resume from cached analysis, recover an unregistered completed index, or rebuild a missing index. The view reads small metadata records and does not load or render the full graph.
+
+A durable resume restarts directory walking and SHA-256 verification from the beginning, but reuses valid cached analysis for unchanged files. It does not claim to restart at the previous byte offset. Resumed output is verified against a clean build for byte-for-byte index equivalence.
+
+**Check freshness** compares every available current file's SHA-256 with the retained build cache and reports added, removed, and changed counts. Path lists are bounded; when truncated, the totals still cover the complete check. Timestamp-only comparisons are not treated as exact freshness.
+
+**Update map** creates a new snapshot and preserves the previous map until the replacement completes successfully. **Rebuild from cache** likewise creates a new snapshot when an older index is missing. Choosing an already scanned source opens a checkpoint with options to open or update the latest map, review existing jobs, or deliberately build a new snapshot.
+
+Source identity uses filesystem/volume information and canonical paths. When the same source appears at a new mount path or on another supported operating system, review its matched jobs before resuming or updating so the newly selected path is used. Valid prior cache roots are retained during relocation; unchanged files must still pass SHA-256 and cache-record validation before their analysis is reused.
+
 ## Token savings
 
 Select **Token savings** in the side panel to inspect local Mindmap compaction history. Exact byte totals, tokenizer-measured tokens, and byte-derived estimates are shown separately. Measurement runs offline; archived source text is not returned to the renderer or uploaded.
 
 The dashboard's **Since** date is the earliest available local compaction record, which can be later than the installation date. Activity windows are inferred when historical records do not contain a session ID. The optional money equivalent uses your configured price per million tokens and is an illustrative API-cost comparison rather than an invoice, refund, or subscription-saving calculation.
+
+Provider context caching is a separate mechanism from Mindmap compaction. When a provider supports it, stable reference text should keep identical content and ordering before changing questions or tool results; Mindmap's deterministic retrieval output supports that pattern without requiring a particular provider API. Provider cache reads, cache writes, TTLs, and discounts remain provider-specific and are not added to Mindmap's compaction savings. No additional package or provider integration is required.
 
 ## Verify a download
 
@@ -80,7 +100,10 @@ Settings, activated license data, and generated map indexes are stored in the ap
 
 - `LICENSE` — commercial application terms
 - `CREDITS.md` — open components and provenance
+- `ENCLAVE-DEPLOYMENT.md` — controlled-data deployment boundaries and customer controls
+- `THIRD-PARTY-LICENSES.txt` — required third-party license texts, including pypdf
 - `resources/engine/LICENSE` and `resources/engine/NOTICE` — Apache-2.0 engine terms
+- `release-manifest.json`, `SBOM.cdx.json`, and `SHA256SUMS.txt` — release provenance, software bill of materials, and verification values
 
 ## Beta feedback
 
