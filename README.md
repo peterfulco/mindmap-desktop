@@ -7,7 +7,7 @@
 
   A self-contained workspace for indexing local documents, retrieving exact source evidence, and rendering focused visual maps.
 
-  [Download 0.4.1 prerelease](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1) · [0.2.0 stable](https://github.com/peterfulco/mindmap-desktop/releases/latest) · [Customer guide](CUSTOMER-GUIDE.md) · [Privacy](PRIVACY.md)
+  [Download 0.4.3 prerelease](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.3) · [0.2.0 stable](https://github.com/peterfulco/mindmap-desktop/releases/latest) · [Customer guide](CUSTOMER-GUIDE.md) · [Privacy](PRIVACY.md)
 
 </div>
 
@@ -15,19 +15,20 @@
 
 | Release | Status | Best for |
 | --- | --- | --- |
-| **[0.4.1](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1)** | Validated prerelease | The latest document extraction, structured evidence, scan-job continuity, and visual refinements |
+| **[0.4.3](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.3)** | Validated prerelease | Bundled cross-AI MCP server (`1.2.1`) with Connect AI 2-step setup, hotfix extraction/AES/exclusion/unreadable-skip worker, and ExactStore optimization |
+| **[0.4.1](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1)** | Earlier prerelease | Previous native worker without bundled MCP server or hotfix worker features |
 | **[0.2.0](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.2.0)** | Latest stable | The conservative stable download |
 
-### Mindmap Desktop 0.4.1 downloads
+### Mindmap Desktop 0.4.3 downloads
 
 | Platform | Architecture | Packages |
 | --- | --- | --- |
-| **Windows 10/11** | x64 | [Installer](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-win-x64-setup.exe) · [Portable](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-win-x64-portable.exe) |
-| **macOS — Apple Silicon** | arm64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-arm64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-arm64.zip) |
-| **macOS — Intel** | x64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-x64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-mac-x64.zip) |
-| **Linux** | x64 | [AppImage](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-linux-x86_64.AppImage) · [tar.gz](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/Mindmap-Desktop-0.4.1-linux-x64.tar.gz) |
+| **Windows 10/11** | x64 | [Installer](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-win-x64-setup.exe) · [Portable](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-win-x64-portable.exe) |
+| **macOS — Apple Silicon** | arm64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-mac-arm64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-mac-arm64.zip) |
+| **macOS — Intel** | x64 | [DMG](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-mac-x64.dmg) · [ZIP](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-mac-x64.zip) |
+| **Linux** | x64 | [AppImage](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-linux-x86_64.AppImage) · [tar.gz](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/Mindmap-Desktop-0.4.3-linux-x64.tar.gz) |
 
-[Release notes](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1) · [SHA-256 checksums](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SHA256SUMS.txt) · [Release manifest](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/release-manifest.json)
+[Release notes](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.3) · [SHA-256 checksums](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/SHA256SUMS.txt) · [Release manifest](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/release-manifest.json) · [Standalone MCP bundles `mcp-1.2.1` (official 0.4.1 workers)](https://github.com/peterfulco/mindmap-desktop/releases/tag/mcp-1.2.1)
 
 ![Mindmap Desktop workspace with map statistics, document composition, exact search, and scan-job navigation](assets/mindmap-workspace.png)
 
@@ -36,6 +37,7 @@
 ### Local by design
 
 - Offline folder indexing, exact search, focused visual maps, and signed activation
+- **0.4.3 bundles the cross-AI MCP server and Connect AI:** wrapper `1.2.1` (9 tools) staged inside the app, live stdio self-test, on-demand Claude `.mcpb` generation into app data, and pre-tested config merge with byte-exact backup and rollback
 - Self-contained Electron, Python runtime, and native engine worker on every advertised platform
 - Source documents remain in their chosen folders; generated indexes stay in the managed workspace
 - Default-deny renderer networking with explicit opt-in for compatible-release metadata checks
@@ -44,6 +46,7 @@
 
 - Exact literal source-line search (case-insensitive substring per line) with live SHA-256 verification — files modified since build are skipped rather than returned stale
 - Offline text-layer PDF extraction (with page and page-relative line locators) and DOCX paragraph extraction — **no OCR**: image-only scanned PDFs and images/drawings are SHA-256 hashed as artifacts but do not return text matches ([full capability matrix](CAPABILITIES.md))
+- **0.4.3 hotfix worker document formats:** `.xlsx` and `.html` text extraction (under document extraction), empty-user-password AES-256/RC4 PDF decryption via bundled `pycryptodome` (non-empty passwords abstain — never guessed), exclusion filters, and `Errno 22` unreadable-file skipping — still **no OCR** and literal line `find`
 - Verified `REQUIREMENT_CODE` lookup with source locators and abstention (`fallback: true` with reason) when a project ID does not resolve to exactly one verified document and one unambiguous value — not a general-purpose field reasoner
 - Focused visual maps that support orientation while exact source lines remain authoritative
 
@@ -68,11 +71,11 @@
 
    Windows PowerShell:
    ```powershell
-   Get-FileHash -Algorithm SHA256 .\Mindmap-Desktop-0.4.1-win-x64-setup.exe
+   Get-FileHash -Algorithm SHA256 .\Mindmap-Desktop-0.4.3-win-x64-setup.exe
    ```
    macOS:
    ```bash
-   shasum -a 256 Mindmap-Desktop-0.4.1-mac-arm64.dmg
+   shasum -a 256 Mindmap-Desktop-0.4.3-mac-arm64.dmg
    ```
    Linux:
    ```bash
@@ -89,7 +92,7 @@ Windows and macOS prerelease packages are unsigned. SmartScreen or Gatekeeper ma
 
 Every non-Kimi AI client below connects in **1 or 2 steps** using the local `mindmap-desktop` MCP server (wrapper `1.2.1`, 9 tools). **Where your AI runs matters:** local desktop/CLI hosts on your computer can launch local stdio MCP servers; cloud/web connectors (claude.ai web, chatgpt.com web, grok.com, Grok Bot's cloud computer, GitHub Copilot cloud agents) run in vendor clouds and need a public HTTPS endpoint or in-VM install — never a laptop path.
 
-The 0.4.1 GUI installer does not bundle an MCP server. For Claude Desktop (Windows/macOS) use the ready `.mcpb` extension bundle (bundles an official `0.4.1` worker and runs on Claude's built-in Node — nothing else to install). For other local clients download `mindmap-desktop-mcp-cross-platform.zip` (contains `mindmap-desktop-mcp.mjs`, `mindmap_desktop_mcp.py`, config templates, and the `mindmap-mcp` skill) plus a `0.4.x` `mindmap-engine` worker binary, then follow your 2 steps:
+**Desktop 0.4.3+ (easiest — paths filled automatically):** open **Connect AI** in the Mindmap Desktop sidebar — the installer already bundles wrapper `1.2.1` and the hotfix engine worker, fills your real absolute paths, and shows 2 steps per client on screen (or generates a Claude `.mcpb` on demand). The manual/standalone paths below are for **0.4.1 / 0.2.0** (which do not bundle an MCP server) or for setting up an AI client from standalone files: for Claude Desktop you can use the ready `.mcpb` bundle below (official `0.4.1` worker on Claude’s built-in Node — `features_ok: true`, `customer_fixes_ok: false`), and for other local clients download `mindmap-desktop-mcp-cross-platform.zip` plus a `0.4.x` `mindmap-engine` worker binary (`0.4.3` worker gives hotfix features; official `0.4.1` worker gives base features). In the manual templates below replace `<NODE_PATH>` / `<MCP_SCRIPT>` / `<WORKER_BINARY>` with absolute paths (Desktop `0.4.3` Connect AI fills these for you):
 
 | AI client / surface | Step 1 | Step 2 (restart & verify) | Full guide |
 | --- | --- | --- | --- |
@@ -126,7 +129,7 @@ The bundled `mindmap-desktop` skill below is specifically for **Kimi Code** (it 
 Install the [Kimi Code skill](skills/mindmap-desktop/SKILL.md) to put the Mindmap Desktop standing rule first in an approved `AGENTS.md` while preserving your existing rules:
 
 1. Create `~/.agents/skills/mindmap-desktop/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-desktop\` on Windows.
-2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/STANDING-RULE.md) into that folder.
+2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.3/STANDING-RULE.md) into that folder.
 3. Run `/skill:mindmap-desktop` and approve the target `AGENTS.md`.
 
 The managed block takes priority over conflicting older user-authored rules in that file; system/developer instructions and more-specific project rules retain normal priority. Agent-side retrieval requires a configured `Mindmap Desktop` MCP server. Check `/mcp`; the skill reports missing MCP or compaction support instead of claiming it is active.
@@ -151,7 +154,7 @@ Production packages disable Node escape hatches, restrict application loading to
 
 - [Capabilities (verified reference)](CAPABILITIES.md)
 - [AI integrations (Claude, ChatGPT, Gemini, Grok, Copilot, etc.)](AI-INTEGRATIONS.md)
-- [Customer guide](CUSTOMER-GUIDE.md) (pinned byte-identical to published v0.4.1 `SHA256SUMS.txt`; [CAPABILITIES.md](CAPABILITIES.md) is the authoritative reference for exact format, locator, and abstention rules)
+- [Customer guide](CUSTOMER-GUIDE.md) (pinned byte-identical to published v0.4.3 `SHA256SUMS.txt`; [CAPABILITIES.md](CAPABILITIES.md) is the authoritative reference for exact format, locator, and abstention rules)
 - [Offline enclave deployment](ENCLAVE-DEPLOYMENT.md)
 - [Privacy policy](PRIVACY.md)
 - [Brand system](BRAND.md)
