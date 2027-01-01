@@ -4,7 +4,7 @@ Last verified: 2026-12-31 against official vendor documentation. This guide is p
 
 **New here? Every client takes 1 or 2 steps:**
 1. Pick your client in the **2-step quick setup table** right below (local stdio vs cloud-only is explicit in each row).
-2. Do Step 1 (open `.mcpb`, run one `mcp add` command, or merge one config block) and Step 2 (restart client / run its check command). Keep `out` and `cache_path` outside the source folder and read [CAPABILITIES.md](CAPABILITIES.md) once so you and your AI know official `0.4.1` workers have **no OCR** and `customer_fixes_ok: false`.
+2. Do Step 1 (open `.mcpb`, run one `mcp add` command, or merge one config block) and Step 2 (restart client / run its check command). Keep `out` and `cache_path` outside the source folder and read [CAPABILITIES.md](CAPABILITIES.md) once so you and your AI know there is **no OCR** (official `0.4.3` hotfix workers in `mcp-1.2.2` report `customer_fixes_ok: true`; official `0.4.1` workers report `customer_fixes_ok: false`).
 ---
 
 
@@ -73,8 +73,9 @@ It launches a **0.4.x `mindmap-engine` worker binary** (single self-contained bi
    - Windows: `C:\Tools\mindmap-mcp\mindmap-desktop-mcp.mjs`
    - macOS/Linux: `~/mindmap-mcp/mindmap-desktop-mcp.mjs` (use full absolute path in configs)
 3. **A 0.4.x `mindmap-engine` worker binary** (do **not** use a `0.2.0` worker — it lacks PDF/DOCX extraction, `freshness`, and `exact-fields`; `mindmap_desktop_health` checks this and reports `features_ok: false` on 0.2.0 workers). Also read `customer_fixes_ok` on health: official `0.4.1` workers give `features_ok: true` and `customer_fixes_ok: false` (base search works, wrapper UTF-8 env fixes Unicode `find` crashes, and background jobs/dedup/cancel work); exclusions, `.xlsx`/`.html` extraction, AES PDF decryption, and non-permission `Errno 22` shortcut skipping need a worker with `customer_fixes_ok: true` (see [CAPABILITIES.md](CAPABILITIES.md)).
-   - From an installed Desktop **0.4.x** app (`resources/engine-worker/mindmap-engine.exe` on Windows; `Contents/Resources/engine-worker/mindmap-engine` inside `.app` on macOS), or
-   - From an unpacked official [0.4.1 package](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1) (exact unpack paths and official worker SHA-256s are in [CAPABILITIES.md §1](CAPABILITIES.md#1-release-and-worker-version-facts)).
+   - From an `mcp-1.2.2` `.mcpb` bundle for your OS (download from [mcp-1.2.2](https://github.com/peterfulco/mindmap-desktop/releases/tag/mcp-1.2.2) and unzip — official `0.4.3` hotfix workers at `engine-worker/mindmap-engine[.exe]` with `customer_fixes_ok: true`), **or**
+   - From an installed Desktop **0.4.x** app (`resources/engine-worker/mindmap-engine.exe` on Windows; `Contents/Resources/engine-worker/mindmap-engine` inside `.app` on macOS), **or**
+   - From an unpacked official [0.4.3](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.3) (hotfix, `customer_fixes_ok: true`) or [0.4.1](https://github.com/peterfulco/mindmap-desktop/releases/tag/v0.4.1) (base, `customer_fixes_ok: false`) package (exact unpack paths and official worker SHA-256s are in [CAPABILITIES.md §1](CAPABILITIES.md#1-release-and-worker-version-facts)).
 
 ### How the server finds the worker
 
@@ -99,7 +100,7 @@ If using the Python wrapper instead, use your real Python ≥ 3.11 interpreter p
 
 > **Windows `Errno 22` / `EINVAL` note:** GUI apps (Claude Desktop, Codex desktop, etc.) can fail with `spawn EINVAL` (`Errno 22`) if they are told to launch a `.cmd`/`.bat` file directly without `cmd.exe`, or if `command` points at the Microsoft Store alias `...\AppData\Local\Microsoft\WindowsApps\python.exe`. Our configs call **`node` (or full `node.exe` / real `python.exe`) directly** with a `.mjs` or `.py` script argument — no batch shim involved.
 
-### The 9 tools at a glance (wrapper 1.2.1)
+### The 9 tools at a glance (wrapper 1.2.2)
 
 | Tool | Writes files? | Purpose | Key arguments |
 | --- | --- | --- | --- |
@@ -117,7 +118,7 @@ If using the Python wrapper instead, use your real Python ≥ 3.11 interpreter p
 - All tools return both `content` (JSON text) and `structuredContent`. This server declares **tools only** (no `resources` or `prompts` capabilities), which matches Copilot cloud/review and Grok Bot constraints.
 - `initialize` responses include an MCP `instructions` field with server-wide workflow and honesty rules (used automatically by Codex, Gemini CLI, Antigravity, and OpenCode).
 
-### Background builds, exclusions, and cloud-drive timeouts (wrapper 1.2.1)
+### Background builds, exclusions, and cloud-drive timeouts (wrapper 1.2.2)
 
 These rules matter on hosts with fixed ~60s tool timeouts (Claude Desktop's MCP timeout is not set in `claude_desktop_config.json`) and on Google Drive / OneDrive folders:
 

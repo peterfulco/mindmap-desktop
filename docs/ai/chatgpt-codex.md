@@ -80,7 +80,7 @@ PYTHONIOENCODING = "utf-8"
 
 Why these settings (verified in OpenAI config docs):
 
-- **`tool_timeout_sec` default is only `60` seconds** and `startup_timeout_sec` default is `10` seconds. With wrapper 1.2.1, `mindmap_desktop_build` defaults to `background: true` (returns `job_id` in milliseconds; poll `mindmap_desktop_job_status`), so builds no longer block past 60s tool timeouts. Still set `tool_timeout_sec = 1800` and `startup_timeout_sec = 30` in configs to cover large `find` calls or explicit `background: false` sync builds.
+- **`tool_timeout_sec` default is only `60` seconds** and `startup_timeout_sec` default is `10` seconds. With wrapper 1.2.2, `mindmap_desktop_build` defaults to `background: true` (returns `job_id` in milliseconds; poll `mindmap_desktop_job_status`), so builds no longer block past 60s tool timeouts. Still set `tool_timeout_sec = 1800` and `startup_timeout_sec = 30` in configs to cover large `find` calls or explicit `background: false` sync builds.
 - Put every `mcp_servers.*` scalar key **above** `[mcp_servers.mindmap-desktop.env]` — in TOML, keys written after the `[...env]` subtable header belong to `env`!
 - Use **forward slashes** in Windows path strings (`"C:/Tools/..."`) — TOML double-quoted strings treat backslashes as escape characters; forward slashes work on Windows and never need `\\`.
 - **`default_tools_approval_mode = "writes"`** prompts you for write-like tools and auto-allows tools marked read-only via `readOnlyHint`. Our server marks `health`, `find`, `overview`, `exact_fields`, and `freshness` as `readOnlyHint: true` and `build`/`focus` as `readOnlyHint: false`. Other supported modes: `"auto"`, `"prompt"`, `"approve"`.

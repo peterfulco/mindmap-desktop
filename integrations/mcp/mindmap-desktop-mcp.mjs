@@ -7,7 +7,7 @@ import readline from 'node:readline';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const CONTRACT = JSON.parse("{\"serverName\": \"mindmap-desktop-mcp\", \"version\": \"1.2.1\", \"customerFixFeatures\": [\"unreadable-file-skip\", \"utf8-stdio\", \"exclude-filters\", \"office-web-extraction\", \"lock-timeout\"], \"instructions\": \"Mindmap Desktop local retrieval via engine worker (wrapper 1.2.1). Source files are read-only and never modified. Always keep out (index) and cache_path outside source root and outside cloud-sync folders like Google Drive H: (use local disk such as C:/Mindmap-MCP-Maps or ~/Mindmap-MCP-Maps; cache_path must be outside root). Workflow: 1) call mindmap_desktop_health once (check features_ok for base 0.4.x support and customer_fixes_ok for hotfix features). 2) mindmap_desktop_build runs in BACKGROUND by default (background=true) and returns job_id immediately so hosts with ~60s tool timeouts do not disconnect; poll mindmap_desktop_job_status with job_id until status is 'complete' (pass background=false only for small folders to get result directly). On Google Drive or large folders, pass exclude_extensions such as ['.zip', '.gsheet', '.gdoc'] and exclude_dirs (relative folder paths from root) to skip downloading huge ZIPs or Drive shortcuts; excluded extensions are skipped before opening files. Do not start a second build for the same root+out while one is running: build deduplicates and returns already_running=true with the existing job_id; lock_timeout_seconds queues builds on the same drive lock. Use mindmap_desktop_job_cancel to stop a running job cleanly (POSIX worker group gets SIGTERM grace then SIGKILL escalation; Windows taskkill /T /F; last good index preserved). 3) mindmap_desktop_find on index (= job index_path) does case-insensitive literal substring search per line and skips files whose current SHA-256 differs from build, so edits need a rebuild to be found. Run mindmap_desktop_freshness with root and cache_path to check for changes. No OCR: image-only scanned PDFs and image/drawing files return no text matches. Text-layer PDF and DOCX and (on hotfix worker) .xlsx and .html text are searchable with --extract-documents; AES-encrypted PDFs open only when they have an empty user password and hotfix worker bundles cryptography; non-empty-password PDFs are skipped with a password note. PDF matches give page (1-based physical page) and page-relative line, plus page_label when PDF page labels differ (on updated hotfix worker); DOCX/XLSX/HTML give line only. Unreadable files (for example Google Drive .gsheet shortcuts raising EINVAL) are skipped on hotfix worker instead of aborting the build (check skipped_unreadable_count and extraction_failed_examples). mindmap_desktop_exact_fields supports only REQUIREMENT_CODE (1-100 unique IDs matching [A-Za-z0-9_-]{1,128}) and returns fallback=true on missing, duplicate, or conflicting evidence: treat fallback=true as abstention, never guess. focus PNG is visual only; find lines are authoritative. Background jobs survive MCP client disconnect/restart and have NO default wall-clock timeout (omit timeout_seconds for large or slow-drive builds; poll job_status progress and use job_cancel to stop; pass timeout_seconds only to set an explicit hard cap). This MCP server does not provide Bash output compaction. On cloud-hosted agents or remote HTTP connectors, source files and worker must exist in that remote environment, not on a laptop. On updated hotfix worker PDF extraction repairs fused word spaces on low-space pages when verified safe and flags suspect font glyph encoding in overview.extraction_warning_documents (advisory; OCR advised for those pages, which wrapper itself does not run). overview also adds conditional fields when present: extraction_failed_documents, extraction_warning_documents, skipped_unreadable_files, excluded_dirs, excluded_extensions. binary_documents mixes non-text formats, no-OCR scans, and extraction failures; read those breakdown fields for why.\", \"tools\": {\"mindmap_desktop_health\": {\"description\": \"Verify the Mindmap engine worker connection, worker SHA-256, base 0.4.x compatibility (features_ok), and customer hotfix capabilities (customer_fixes_ok: UTF-8 stdio, EINVAL/unreadable skip, AES/exclusions/xlsx/html/lock-timeout worker features).\", \"properties\": {}, \"required\": [], \"annotations\": {\"title\": \"Check Mindmap worker health\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_build\": {\"description\": \"Build a Mindmap index with text extraction enabled (PDF/DOCX plus XLSX/HTML on hotfix worker). BACKGROUND by default (background=true): returns job_id immediately to avoid ~60s Claude/MCP host timeouts; poll mindmap_desktop_job_status until complete. NO default wall-clock timeout kills long builds; pass timeout_seconds only if you explicitly want a hard time cap. Use background=false only for small folders. out and cache_path must be outside root and on local disk. Use exclude_extensions (e.g. ['.zip', '.gsheet']) and exclude_dirs (relative folder paths) to avoid downloading big ZIPs or hitting Drive shortcut errors. On updated hotfix worker overview includes excluded_dirs/excluded_extensions and conditional extraction_failed_documents / extraction_warning_documents / skipped_unreadable_files when non-zero. Unreadable non-permission files are skipped on hotfix worker (skipped_unreadable_count in result).\", \"properties\": {\"root\": {\"type\": \"string\", \"description\": \"Source folder to index (read-only; never modified). Pick a specific folder, not a whole drive root containing app caches.\"}, \"out\": {\"type\": \"string\", \"description\": \"Index JSON output file path; MUST be outside source root. Parent folders are created.\"}, \"cache_path\": {\"type\": \"string\", \"description\": \"Optional build cache .json.gz file path; MUST be outside source root. Put on local disk (not H:/cloud sync folder). Required by engine for mindmap_desktop_freshness.\"}, \"background\": {\"type\": \"boolean\", \"description\": \"Run build in background and return job_id immediately (default true; avoids Claude Desktop ~60s MCP timeout). Pass false for synchronous small builds.\"}, \"exclude_dirs\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional relative directory paths from root to skip entirely (e.g. ['BANKING', 'Archive/Old']). Requires exclude-filters worker feature.\"}, \"exclude_extensions\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional file extensions to skip BEFORE opening/hashing files (e.g. ['.zip', '.gsheet', '.gdoc'] or ['zip']). Saves cloud-drive download time. Requires exclude-filters worker feature.\"}, \"lock_timeout_seconds\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 14400, \"description\": \"Max seconds to wait for another build's filesystem/drive lock (lock wait only, not build runtime cap; default 1800 for background jobs to queue politely on shared drives like H:, 0 for sync builds unless given).\"}, \"timeout_seconds\": {\"type\": \"integer\", \"minimum\": 30, \"description\": \"Optional hard wall-clock cap on build runtime in seconds (graceful SIGTERM then SIGKILL on POSIX). Omit for NO wall-clock timeout (default for long builds on slow drives).\"}}, \"required\": [\"root\", \"out\"], \"annotations\": {\"title\": \"Build Mindmap index (background default, PDF/DOCX/XLSX/HTML enabled)\", \"readOnlyHint\": false, \"destructiveHint\": false, \"openWorldHint\": false}}, \"mindmap_desktop_job_status\": {\"description\": \"Check status and live progress of a background build job from mindmap_desktop_build. Returns status ('running', 'complete', 'failed', 'timeout', 'cancelled'), progress (phase, processed, total, percent, eta_seconds), index_path/index_ready when complete, and error when failed. Jobs survive MCP server restart (persisted in local jobs folder).\", \"properties\": {\"job_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9_-]{1,64}$\", \"description\": \"Job ID returned by mindmap_desktop_build (for example job_1735689600123_ab12cd34).\"}}, \"required\": [\"job_id\"], \"annotations\": {\"title\": \"Get background build status and progress\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_job_cancel\": {\"description\": \"Stop a running background build job cleanly. On POSIX sends SIGTERM to worker process group with bounded grace then escalates to SIGKILL; on Windows uses taskkill /PID /T /F. Never modifies source files; atomic index save preserves any previously completed index at out. Idempotent: cancelling an already finished job reports its status without killing anything.\", \"properties\": {\"job_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9_-]{1,64}$\", \"description\": \"Job ID returned by mindmap_desktop_build.\"}}, \"required\": [\"job_id\"], \"annotations\": {\"title\": \"Cancel background build job cleanly\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_find\": {\"description\": \"Exact text search over a built Mindmap index (case-insensitive literal substring per line; live SHA-256 verified; changed/missing/unreadable/unextractable files skipped). Returns path, line, text, and for PDFs page (1-based physical page) and page-relative line, plus page_label on updated hotfix worker when PDF page labels differ. Rebuild after source edits to find new/changed lines.\", \"properties\": {\"index\": {\"type\": \"string\", \"description\": \"Path to the index JSON produced by mindmap_desktop_build (or job index_path when status is complete).\"}, \"text\": {\"type\": \"string\", \"description\": \"Text substring to find (case-insensitive literal match; Unicode text supported over UTF-8 stdio).\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 1000, \"description\": \"Maximum matches returned (default 50; count reports total matches).\"}}, \"required\": [\"index\", \"text\"], \"annotations\": {\"title\": \"Find exact text (SHA-256 verified)\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_overview\": {\"description\": \"Summarize total files (documents), text-searchable files (readable_documents), non-text/unreadable files (binary_documents), and extensions (snapshot as built). Also includes when non-zero/present: extraction_failed_documents, extraction_warning_documents (suspect font glyph encoding - OCR advised), skipped_unreadable_files, excluded_dirs, excluded_extensions.\", \"properties\": {\"index\": {\"type\": \"string\"}}, \"required\": [\"index\"], \"annotations\": {\"title\": \"Summarize index overview\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_exact_fields\": {\"description\": \"Return verified REQUIREMENT_CODE answers with source locators; abstains (fallback=true) when an ID maps to missing, duplicate, or conflicting values. Only REQUIREMENT_CODE is supported.\", \"properties\": {\"index\": {\"type\": \"string\"}, \"project_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"minItems\": 1, \"maxItems\": 100, \"description\": \"1 to 100 unique IDs matching ^[A-Za-z0-9_-]{1,128}$\"}, \"field\": {\"type\": \"string\", \"description\": \"Field name. Only \\\"REQUIREMENT_CODE\\\" is supported by the engine (default REQUIREMENT_CODE).\"}}, \"required\": [\"index\", \"project_ids\"], \"annotations\": {\"title\": \"Extract verified REQUIREMENT_CODE values\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_freshness\": {\"description\": \"Exact SHA-256 freshness check comparing current source files against a retained build cache without rebuilding. Requires cache_path from a build that used cache_path; automatically honors the build's exclude_dirs/exclude_extensions and reports unreadable files in issues with status 'incomplete' instead of crashing.\", \"properties\": {\"root\": {\"type\": \"string\"}, \"cache_path\": {\"type\": \"string\", \"description\": \"Cache .json.gz path passed as cache_path during mindmap_desktop_build.\"}, \"previous_root\": {\"type\": \"string\", \"description\": \"Optional prior source path when source moved (passed as --cache-root).\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1000}}, \"required\": [\"root\", \"cache_path\"], \"annotations\": {\"title\": \"Check exact SHA-256 freshness\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_focus\": {\"description\": \"Render a budgeted focus PNG from an index using Pillow embedded in the engine worker (visual view only; exact lines from mindmap_desktop_find are authoritative).\", \"properties\": {\"index\": {\"type\": \"string\"}, \"task\": {\"type\": \"string\"}, \"out\": {\"type\": \"string\", \"description\": \"Output PNG file path outside source folder.\"}}, \"required\": [\"index\", \"task\", \"out\"], \"annotations\": {\"title\": \"Render focus PNG\", \"readOnlyHint\": false, \"destructiveHint\": false, \"openWorldHint\": false}}}}");
+const CONTRACT = JSON.parse("{\"serverName\": \"mindmap-desktop-mcp\", \"version\": \"1.2.2\", \"customerFixFeatures\": [\"unreadable-file-skip\", \"utf8-stdio\", \"exclude-filters\", \"office-web-extraction\", \"lock-timeout\"], \"instructions\": \"Mindmap Desktop local retrieval via engine worker (wrapper 1.2.2). Source files are read-only and never modified. Always keep out (index) and cache_path outside source root and outside cloud-sync folders like Google Drive H: (use local disk such as C:/Mindmap-MCP-Maps or ~/Mindmap-MCP-Maps; cache_path must be outside root). Workflow: 1) call mindmap_desktop_health once (check features_ok for base 0.4.x support and customer_fixes_ok for hotfix features). 2) mindmap_desktop_build runs in BACKGROUND by default (background=true) and returns job_id immediately so hosts with ~60s tool timeouts do not disconnect; poll mindmap_desktop_job_status with job_id until status is 'complete' (pass background=false only for small folders to get result directly). On Google Drive or large folders, pass exclude_extensions such as ['.zip', '.gsheet', '.gdoc'] and exclude_dirs (relative folder paths from root) to skip downloading huge ZIPs or Drive shortcuts; excluded extensions are skipped before opening files. Do not start a second build for the same root+out while one is running: build deduplicates and returns already_running=true with the existing job_id; lock_timeout_seconds queues builds on the same drive lock. Use mindmap_desktop_job_cancel to stop a running job cleanly (POSIX worker group gets SIGTERM grace then SIGKILL escalation; Windows taskkill /T /F; last good index preserved). 3) mindmap_desktop_find on index (= job index_path) does case-insensitive literal substring search per line and skips files whose current SHA-256 differs from build, so edits need a rebuild to be found. Run mindmap_desktop_freshness with root and cache_path to check for changes. No OCR: image-only scanned PDFs and image/drawing files return no text matches. Text-layer PDF and DOCX and (on hotfix worker) .xlsx and .html text are searchable with --extract-documents; AES-encrypted PDFs open only when they have an empty user password and hotfix worker bundles cryptography; non-empty-password PDFs are skipped with a password note. PDF matches give page (1-based physical page) and page-relative line, plus page_label when PDF page labels differ (on updated hotfix worker); DOCX/XLSX/HTML give line only. Unreadable files (for example Google Drive .gsheet shortcuts raising EINVAL) are skipped on hotfix worker instead of aborting the build (check skipped_unreadable_count and extraction_failed_examples). mindmap_desktop_exact_fields supports only REQUIREMENT_CODE (1-100 unique IDs matching [A-Za-z0-9_-]{1,128}) and returns fallback=true on missing, duplicate, or conflicting evidence: treat fallback=true as abstention, never guess. focus PNG is visual only; find lines are authoritative. Background jobs survive MCP client disconnect/restart and have NO default wall-clock timeout (omit timeout_seconds for large or slow-drive builds; poll job_status progress and use job_cancel to stop; pass timeout_seconds only to set an explicit hard cap). This MCP server does not provide Bash output compaction. On cloud-hosted agents or remote HTTP connectors, source files and worker must exist in that remote environment, not on a laptop. On updated hotfix worker PDF extraction repairs fused word spaces on low-space pages when verified safe and flags suspect font glyph encoding in overview.extraction_warning_documents (advisory; OCR advised for those pages, which wrapper itself does not run). overview also adds conditional fields when present: extraction_failed_documents, extraction_warning_documents, skipped_unreadable_files, excluded_dirs, excluded_extensions. binary_documents mixes non-text formats, no-OCR scans, and extraction failures; read those breakdown fields for why.\", \"tools\": {\"mindmap_desktop_health\": {\"description\": \"Verify the Mindmap engine worker connection, worker SHA-256, base 0.4.x compatibility (features_ok), and customer hotfix capabilities (customer_fixes_ok: UTF-8 stdio, EINVAL/unreadable skip, AES/exclusions/xlsx/html/lock-timeout worker features).\", \"properties\": {}, \"required\": [], \"annotations\": {\"title\": \"Check Mindmap worker health\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_build\": {\"description\": \"Build a Mindmap index with text extraction enabled (PDF/DOCX plus XLSX/HTML on hotfix worker). BACKGROUND by default (background=true): returns job_id immediately to avoid ~60s Claude/MCP host timeouts; poll mindmap_desktop_job_status until complete. NO default wall-clock timeout kills long builds; pass timeout_seconds only if you explicitly want a hard time cap. Use background=false only for small folders. Background mode starts mindmap-engine directly without a separate supervisor process. out and cache_path must be outside root and on local disk. Use exclude_extensions (e.g. ['.zip', '.gsheet']) and exclude_dirs (relative folder paths) to avoid downloading big ZIPs or hitting Drive shortcut errors. On updated hotfix worker overview includes excluded_dirs/excluded_extensions and conditional extraction_failed_documents / extraction_warning_documents / skipped_unreadable_files when non-zero. Unreadable non-permission files are skipped on hotfix worker (skipped_unreadable_count in result).\", \"properties\": {\"root\": {\"type\": \"string\", \"description\": \"Source folder to index (read-only; never modified). Pick a specific folder, not a whole drive root containing app caches.\"}, \"out\": {\"type\": \"string\", \"description\": \"Index JSON output file path; MUST be outside source root. Parent folders are created.\"}, \"cache_path\": {\"type\": \"string\", \"description\": \"Optional build cache .json.gz file path; MUST be outside source root. Put on local disk (not H:/cloud sync folder). Required by engine for mindmap_desktop_freshness.\"}, \"background\": {\"type\": \"boolean\", \"description\": \"Run build in background and return job_id immediately (default true; avoids Claude Desktop ~60s MCP timeout). Pass false for synchronous small builds. Background mode starts mindmap-engine directly without a separate supervisor process.\"}, \"exclude_dirs\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional relative directory paths from root to skip entirely (e.g. ['BANKING', 'Archive/Old']). Requires exclude-filters worker feature.\"}, \"exclude_extensions\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"Optional file extensions to skip BEFORE opening/hashing files (e.g. ['.zip', '.gsheet', '.gdoc'] or ['zip']). Saves cloud-drive download time. Requires exclude-filters worker feature.\"}, \"lock_timeout_seconds\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 14400, \"description\": \"Max seconds to wait for another build's filesystem/drive lock (lock wait only, not build runtime cap; default 1800 for background jobs to queue politely on shared drives like H:, 0 for sync builds unless given).\"}, \"timeout_seconds\": {\"type\": \"integer\", \"minimum\": 30, \"description\": \"Optional hard wall-clock cap on build runtime in seconds (graceful SIGTERM then SIGKILL on POSIX). Omit for NO wall-clock timeout (default for long builds on slow drives).\"}}, \"required\": [\"root\", \"out\"], \"annotations\": {\"title\": \"Build Mindmap index (background default, PDF/DOCX/XLSX/HTML enabled)\", \"readOnlyHint\": false, \"destructiveHint\": false, \"openWorldHint\": false}}, \"mindmap_desktop_job_status\": {\"description\": \"Check status and live progress of a background build job from mindmap_desktop_build. Returns status ('running', 'complete', 'failed', 'timeout', 'cancelled'), progress (phase, processed, total, percent, eta_seconds), index_path/index_ready when complete, and error when failed. Jobs survive MCP server restart (persisted in local jobs folder).\", \"properties\": {\"job_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9_-]{1,64}$\", \"description\": \"Job ID returned by mindmap_desktop_build (for example job_1735689600123_ab12cd34).\"}}, \"required\": [\"job_id\"], \"annotations\": {\"title\": \"Get background build status and progress\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_job_cancel\": {\"description\": \"Stop a running background build job cleanly. On POSIX sends SIGTERM to worker process group with bounded grace then escalates to SIGKILL; on Windows uses taskkill /PID /T /F. Never modifies source files; atomic index save preserves any previously completed index at out. Idempotent: cancelling an already finished job reports its status without killing anything.\", \"properties\": {\"job_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9_-]{1,64}$\", \"description\": \"Job ID returned by mindmap_desktop_build.\"}}, \"required\": [\"job_id\"], \"annotations\": {\"title\": \"Cancel background build job cleanly\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_find\": {\"description\": \"Exact text search over a built Mindmap index (case-insensitive literal substring per line; live SHA-256 verified; changed/missing/unreadable/unextractable files skipped). Returns path, line, text, and for PDFs page (1-based physical page) and page-relative line, plus page_label on updated hotfix worker when PDF page labels differ. Rebuild after source edits to find new/changed lines.\", \"properties\": {\"index\": {\"type\": \"string\", \"description\": \"Path to the index JSON produced by mindmap_desktop_build (or job index_path when status is complete).\"}, \"text\": {\"type\": \"string\", \"description\": \"Text substring to find (case-insensitive literal match; Unicode text supported over UTF-8 stdio).\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 1000, \"description\": \"Maximum matches returned (default 50; count reports total matches).\"}}, \"required\": [\"index\", \"text\"], \"annotations\": {\"title\": \"Find exact text (SHA-256 verified)\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_overview\": {\"description\": \"Summarize total files (documents), text-searchable files (readable_documents), non-text/unreadable files (binary_documents), and extensions (snapshot as built). Also includes when non-zero/present: extraction_failed_documents, extraction_warning_documents (suspect font glyph encoding - OCR advised), skipped_unreadable_files, excluded_dirs, excluded_extensions.\", \"properties\": {\"index\": {\"type\": \"string\"}}, \"required\": [\"index\"], \"annotations\": {\"title\": \"Summarize index overview\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_exact_fields\": {\"description\": \"Return verified REQUIREMENT_CODE answers with source locators; abstains (fallback=true) when an ID maps to missing, duplicate, or conflicting values. Only REQUIREMENT_CODE is supported.\", \"properties\": {\"index\": {\"type\": \"string\"}, \"project_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"minItems\": 1, \"maxItems\": 100, \"description\": \"1 to 100 unique IDs matching ^[A-Za-z0-9_-]{1,128}$\"}, \"field\": {\"type\": \"string\", \"description\": \"Field name. Only \\\"REQUIREMENT_CODE\\\" is supported by the engine (default REQUIREMENT_CODE).\"}}, \"required\": [\"index\", \"project_ids\"], \"annotations\": {\"title\": \"Extract verified REQUIREMENT_CODE values\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_freshness\": {\"description\": \"Exact SHA-256 freshness check comparing current source files against a retained build cache without rebuilding. Requires cache_path from a build that used cache_path; automatically honors the build's exclude_dirs/exclude_extensions and reports unreadable files in issues with status 'incomplete' instead of crashing.\", \"properties\": {\"root\": {\"type\": \"string\"}, \"cache_path\": {\"type\": \"string\", \"description\": \"Cache .json.gz path passed as cache_path during mindmap_desktop_build.\"}, \"previous_root\": {\"type\": \"string\", \"description\": \"Optional prior source path when source moved (passed as --cache-root).\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1000}}, \"required\": [\"root\", \"cache_path\"], \"annotations\": {\"title\": \"Check exact SHA-256 freshness\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, \"mindmap_desktop_focus\": {\"description\": \"Render a budgeted focus PNG from an index using Pillow embedded in the engine worker (visual view only; exact lines from mindmap_desktop_find are authoritative).\", \"properties\": {\"index\": {\"type\": \"string\"}, \"task\": {\"type\": \"string\"}, \"out\": {\"type\": \"string\", \"description\": \"Output PNG file path outside source folder.\"}}, \"required\": [\"index\", \"task\", \"out\"], \"annotations\": {\"title\": \"Render focus PNG\", \"readOnlyHint\": false, \"destructiveHint\": false, \"openWorldHint\": false}}}}");
 const SUPERVISOR_SRC = "'use strict';\nconst fs = require('fs');\nconst os = require('os');\nconst path = require('path');\nconst { spawn, spawnSync } = require('child_process');\n\nconst spec = JSON.parse(process.argv[1]);\nconst jobDir = spec.job_dir;\nconst jobJson = spec.job_json;\nconst progressPath = spec.progress_path;\nconst stdoutLog = path.join(jobDir, 'worker-stdout.log');\nconst stderrLog = path.join(jobDir, 'worker-stderr.log');\nconst timeoutNum = Number(spec.timeout_seconds);\nconst timeoutMs = (spec.timeout_seconds != null && Number.isFinite(timeoutNum) && timeoutNum > 0)\n  ? Math.max(1, Math.round(timeoutNum * 1000))\n  : null;\nconst startedDefault = Date.now() / 1000;\n\nconst state = { finished: false, cancelling: false, cancelled: false, timedOut: false, child: null, timer: null, graceTimer: null, spawnError: null };\n\nfunction nowSec() {\n  return Date.now() / 1000;\n}\n\nfunction sleepMs(ms) {\n  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);\n}\n\nfunction readJob() {\n  try {\n    return JSON.parse(fs.readFileSync(jobJson, 'utf8'));\n  } catch {\n    return {};\n  }\n}\n\nfunction writeJobPatch(patch) {\n  const cur = readJob();\n  Object.assign(cur, patch);\n  cur.updated_unix = nowSec();\n  if (cur.job_id == null) cur.job_id = spec.job_id;\n  if (cur.started_unix == null) cur.started_unix = startedDefault;\n  const tmp = jobJson + '.tmp-' + process.pid;\n  for (let attempt = 0; attempt < 6; attempt += 1) {\n    try {\n      fs.writeFileSync(tmp, JSON.stringify(cur), 'utf8');\n      fs.renameSync(tmp, jobJson);\n      return;\n    } catch {\n      try { sleepMs(25); } catch {}\n    }\n  }\n  try { fs.rmSync(tmp, { force: true }); } catch {}\n}\n\nfunction readTail(filePath, maxBytes) {\n  try {\n    const fd = fs.openSync(filePath, 'r');\n    try {\n      const size = fs.fstatSync(fd).size;\n      const len = Math.min(size, maxBytes);\n      const buf = Buffer.alloc(len);\n      fs.readSync(fd, buf, 0, len, Math.max(0, size - len));\n      return buf.toString('utf8');\n    } finally {\n      fs.closeSync(fd);\n    }\n  } catch {\n    return '';\n  }\n}\n\nfunction hardKillWorkerTree() {\n  const ch = state.child;\n  if (!ch || ch.pid == null) return;\n  if (process.platform === 'win32') {\n    try {\n      spawnSync('taskkill', ['/PID', String(ch.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 15000 });\n    } catch {}\n  } else {\n    try { process.kill(-ch.pid, 'SIGKILL'); } catch {}\n    try { ch.kill('SIGKILL'); } catch {}\n  }\n}\n\nfunction beginTerminationGraceful() {\n  const ch = state.child;\n  if (!ch || ch.pid == null) {\n    if (!state.finished) {\n      state.finished = true;\n      if (state.cancelled) writeCancelledTerminal();\n      process.exit(0);\n    }\n    return;\n  }\n  if (process.platform === 'win32') {\n    hardKillWorkerTree();\n    return;\n  }\n  if (ch.exitCode !== null || ch.signalCode !== null) {\n    hardKillWorkerTree();\n    if (!state.finished) {\n      state.finished = true;\n      if (state.cancelled) writeCancelledTerminal();\n      process.exit(0);\n    }\n    return;\n  }\n  try { process.kill(-ch.pid, 'SIGTERM'); } catch {\n    try { ch.kill('SIGTERM'); } catch {}\n  }\n  if (state.graceTimer) clearTimeout(state.graceTimer);\n  state.graceTimer = setTimeout(() => {\n    hardKillWorkerTree();\n  }, 1800);\n}\n\nfunction writeCancelledTerminal() {\n  const cur = readJob();\n  writeJobPatch({\n    status: 'cancelled',\n    finished_unix: cur.finished_unix || nowSec(),\n    error: 'Cancelled by user via mindmap_desktop_job_cancel',\n  });\n}\n\nfunction onCancelSignal() {\n  if (state.finished || state.cancelling) return;\n  state.cancelling = true;\n  state.cancelled = true;\n  if (state.timer) clearTimeout(state.timer);\n  writeJobPatch({ cancel_requested: true });\n  beginTerminationGraceful();\n}\n\nprocess.on('SIGTERM', onCancelSignal);\nprocess.on('SIGINT', onCancelSignal);\n\nwriteJobPatch({ status: 'running', pid: process.pid, error: null });\n\nconst childEnv = Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' });\nlet child;\nlet outFd = null;\nlet errFd = null;\ntry {\n  outFd = fs.openSync(stdoutLog, 'w');\n  errFd = fs.openSync(stderrLog, 'w');\n  child = spawn(String(spec.worker), spec.args.map(String).concat(['--progress-file', progressPath]), {\n    cwd: jobDir || os.tmpdir(),\n    stdio: ['ignore', outFd, errFd],\n    windowsHide: true,\n    shell: false,\n    detached: process.platform !== 'win32',\n    env: childEnv,\n  });\n  fs.closeSync(outFd); outFd = null;\n  fs.closeSync(errFd); errFd = null;\n} catch (err) {\n  if (outFd !== null) { try { fs.closeSync(outFd); } catch {} }\n  if (errFd !== null) { try { fs.closeSync(errFd); } catch {} }\n  state.finished = true;\n  writeJobPatch({\n    status: 'failed',\n    finished_unix: nowSec(),\n    error: 'Failed to spawn worker: ' + String((err && err.message) || err),\n  });\n  process.exit(0);\n}\n\nstate.child = child;\nwriteJobPatch({ worker_pid: child.pid || null, status: 'running' });\n\nchild.on('error', (err) => {\n  state.spawnError = err;\n});\n\nif (timeoutMs !== null) {\n  state.timer = setTimeout(() => {\n    if (state.finished || state.cancelling) return;\n    state.cancelling = true;\n    state.timedOut = true;\n    writeJobPatch({ timeout_started: true });\n    beginTerminationGraceful();\n  }, timeoutMs);\n}\n\nchild.on('close', (code, signal) => {\n  if (state.timer) clearTimeout(state.timer);\n  if (state.graceTimer) clearTimeout(state.graceTimer);\n  if (state.finished) return;\n  state.finished = true;\n\n  const cur = readJob();\n  if (state.cancelled || cur.cancel_requested || cur.status === 'cancelled') {\n    if (process.platform !== 'win32') hardKillWorkerTree();\n    writeCancelledTerminal();\n    process.exit(0);\n  }\n\n  if (state.timedOut) {\n    if (process.platform !== 'win32') hardKillWorkerTree();\n    writeJobPatch({\n      status: 'timeout',\n      finished_unix: nowSec(),\n      error: 'mindmap-engine timed out after ' + Math.round((timeoutMs || 0) / 1000) + 's and was terminated',\n      returncode: code,\n    });\n    process.exit(0);\n  }\n\n  const out = readTail(stdoutLog, 4 * 1024 * 1024);\n  const errText = readTail(stderrLog, 32768);\n  const lines = out.split(/\\r?\\n/);\n  let parsed = null;\n  for (let i = lines.length - 1; i >= 0; i -= 1) {\n    const t = lines[i].trim();\n    if (t.startsWith('{')) {\n      try {\n        const candidate = JSON.parse(t);\n        if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {\n          parsed = candidate;\n          break;\n        }\n      } catch {}\n    }\n  }\n\n  if (state.spawnError) {\n    writeJobPatch({\n      status: 'failed',\n      finished_unix: nowSec(),\n      error: 'Failed to start mindmap-engine worker: ' + state.spawnError.message,\n      returncode: code,\n    });\n  } else if (parsed && parsed.ok && code === 0) {\n    writeJobPatch({ status: 'complete', result: parsed.result, returncode: 0, finished_unix: nowSec(), error: null });\n  } else {\n    const msg = (parsed && parsed.error) || errText.trim().slice(-1000) || ('mindmap-engine exited with code ' + code + (signal ? ' signal ' + signal : ''));\n    writeJobPatch({ status: 'failed', finished_unix: nowSec(), error: String(msg).slice(0, 2000), returncode: code });\n  }\n  process.exit(0);\n});\n";
 
 const SERVER_NAME = CONTRACT.serverName;
@@ -139,6 +139,127 @@ function killPidTreeByPid(pid) {
   } else {
     try { process.kill(-p, 'SIGKILL'); } catch {}
     try { process.kill(p, 'SIGKILL'); } catch {}
+  }
+}
+
+const bgDirectWorkers = new Map();
+
+function nowSeconds() {
+  return Date.now() / 1000;
+}
+
+function readLogTail(filePath, maxBytes) {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    try {
+      const size = fs.fstatSync(fd).size;
+      const len = Math.min(size, maxBytes);
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, Math.max(0, size - len));
+      return buf.toString('utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return '';
+  }
+}
+
+function parseLastJsonObject(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const t = lines[i].trim();
+    if (!t.startsWith('{')) continue;
+    try {
+      const candidate = JSON.parse(t);
+      if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) return candidate;
+    } catch {}
+  }
+  return null;
+}
+
+function killBgWorkerTreeHard(workPid) {
+  const p = Number(workPid);
+  if (!Number.isInteger(p) || p <= 0) return;
+  if (process.platform === 'win32') {
+    try { spawnSync('taskkill', ['/PID', String(p), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 15000 }); } catch {}
+  } else {
+    try { process.kill(-p, 'SIGKILL'); } catch {}
+    try { process.kill(p, 'SIGKILL'); } catch {}
+  }
+}
+
+function signalBgWorkerTreeSigterm(workPid) {
+  const p = Number(workPid);
+  if (!Number.isInteger(p) || p <= 0) return;
+  try { process.kill(-p, 'SIGTERM'); } catch {
+    try { process.kill(p, 'SIGTERM'); } catch {}
+  }
+}
+
+function computeDirectExitPatch(cur, jobDir, outPath, code, signal, codeKnown, spawnError) {
+  const finished = nowSeconds();
+  if (cur.cancel_requested || cur.status === 'cancelled') {
+    return { status: 'cancelled', finished_unix: cur.finished_unix || finished, error: 'Cancelled by user via mindmap_desktop_job_cancel', cancel_requested: true };
+  }
+  if (cur.timeout_requested) {
+    return {
+      status: 'timeout',
+      finished_unix: cur.finished_unix || finished,
+      error: 'mindmap-engine timed out after ' + Math.round(Number(cur.timeout_seconds || 0)) + 's and was terminated',
+      returncode: codeKnown && code != null ? code : null,
+    };
+  }
+  if (spawnError) {
+    return {
+      status: 'failed',
+      finished_unix: finished,
+      error: 'Failed to start mindmap-engine worker: ' + String(spawnError.message || spawnError).slice(0, 1500),
+      returncode: codeKnown && code != null ? code : null,
+    };
+  }
+  const outText = readLogTail(path.join(jobDir, 'worker-stdout.log'), 4 * 1024 * 1024);
+  const errText = readLogTail(path.join(jobDir, 'worker-stderr.log'), 32768);
+  const parsed = parseLastJsonObject(outText);
+  const succeeded = Boolean(parsed && parsed.ok) && (codeKnown ? code === 0 : isRegularFile(outPath));
+  if (succeeded) {
+    return { status: 'complete', result: parsed.result, returncode: codeKnown ? (code == null ? 0 : code) : 0, finished_unix: finished, error: null };
+  }
+  const fallbackMsg = codeKnown
+    ? ('mindmap-engine exited with code ' + (code == null ? 'null' : code) + (signal ? ' signal ' + signal : ''))
+    : 'mindmap-engine background worker exited without reporting completion (check worker-stderr.log and worker-stdout.log).';
+  const msg = (parsed && parsed.error) || errText.trim().slice(-1000) || fallbackMsg;
+  return {
+    status: 'failed',
+    finished_unix: finished,
+    error: String(msg).slice(0, 2000),
+    returncode: codeKnown ? (code == null ? null : code) : (cur.returncode == null ? null : cur.returncode),
+  };
+}
+
+function finishDirectEntry(jobId, entry, code, signal, codeKnown) {
+  if (entry.finished) return;
+  entry.finished = true;
+  if (entry.timer) clearTimeout(entry.timer);
+  if (entry.graceTimer) clearTimeout(entry.graceTimer);
+  bgDirectWorkers.delete(jobId);
+  const cur = readJobJson(entry.jobJson, 2) || {};
+  if (cur.status !== 'running') return;
+  const patch = computeDirectExitPatch(cur, entry.jobDir, String(cur.out || entry.out || ''), code, signal, codeKnown, entry.spawnError);
+  try { writeJobPatchFs(entry.jobJson, patch); } catch {}
+}
+
+function startDirectTimeoutKill(entry, jobJson, workPid) {
+  try { writeJobPatchFs(jobJson, { timeout_requested: true }); } catch {}
+  if (process.platform === 'win32') {
+    killBgWorkerTreeHard(workPid);
+    return;
+  }
+  signalBgWorkerTreeSigterm(workPid);
+  const holder = entry || { graceTimer: null, finished: false };
+  if (holder.graceTimer == null && !holder.finished) {
+    holder.graceTimer = setTimeout(() => killBgWorkerTreeHard(workPid), 1800);
+    holder.graceTimer.unref?.();
   }
 }
 
@@ -489,7 +610,29 @@ function getJobRecordAndPaths(jobId) {
   if (!isRegularFile(jobJson)) throw new Error('Unknown job_id (no background job found with this ID): ' + jobId);
   let job = readJobJson(jobJson, 3);
   if (!job || typeof job !== 'object') throw new Error('Job state file unreadable for job_id: ' + jobId);
-  if (job.status === 'running') {
+  if (job.status === 'running' && job.runner_mode === 'direct-worker') {
+    const workPid = Number(job.worker_pid || job.pid || 0);
+    const age = Date.now() / 1000 - Number(job.started_unix || Date.now() / 1000);
+    const entry = bgDirectWorkers.get(jobId);
+    const timeoutSec = job.timeout_seconds == null ? null : Number(job.timeout_seconds);
+    if (timeoutSec !== null && Number.isFinite(timeoutSec) && timeoutSec > 0 && age >= timeoutSec && workPid > 0 && pidAlive(workPid)) {
+      startDirectTimeoutKill(entry, jobJson, workPid);
+      job = readJobJson(jobJson, 1) || job;
+    } else if (workPid <= 0 && age > 10) {
+      job = writeJobPatchFs(jobJson, {
+        status: 'failed',
+        finished_unix: nowSeconds(),
+        error: 'Background worker failed to record a worker PID within startup window; worker did not start cleanly. Rerun or use background=false.',
+      });
+    } else if (!entry && (workPid <= 0 || !pidAlive(workPid))) {
+      const cur = readJobJson(jobJson, 2) || job;
+      const patch = computeDirectExitPatch(cur, jobDir, String(cur.out || ''), null, null, false, null);
+      if (patch.status === 'complete' || patch.status === 'cancelled' || patch.status === 'timeout') {
+        if (patch.status !== 'complete') killBgWorkerTreeHard(workPid);
+      }
+      job = writeJobPatchFs(jobJson, patch);
+    }
+  } else if (job.status === 'running') {
     const pid = Number(job.pid || 0);
     const age = Date.now() / 1000 - Number(job.started_unix || Date.now() / 1000);
     const dead = (pid > 0 && !pidAlive(pid)) || (pid <= 0 && age > 10);
@@ -637,39 +780,87 @@ function startBackgroundBuild(root, out, cache, cmd, timeoutSeconds) {
       returncode: null,
       timeout_seconds: timeoutSeconds,
       cancel_requested: false,
+      runner_mode: 'direct-worker',
     }, null, 2),
     'utf8',
   );
 
-  const spec = { job_id: jobId, job_dir: jobDir, job_json: jobJson, progress_path: progressPath, worker: resolveWorker().worker, args: cmd, timeout_seconds: timeoutSeconds };
-  let logFd = null;
-  let sup;
+  const resolved = resolveWorker();
+  const workerPath = resolved.worker;
+  if (!workerPath) {
+    const errMsg = 'mindmap-engine worker not found. Set MINDMAP_ENGINE_WORKER to the full path of mindmap-engine (or mindmap-engine.exe), or pass --worker. Checked: ' + (resolved.checked || []).slice(0, 6).join('; ');
+    writeJobPatchFs(jobJson, { status: 'failed', finished_unix: nowSeconds(), error: errMsg });
+    const { job: failedJob } = getJobRecordAndPaths(jobId);
+    return buildBackgroundResponse(summarizeJob(failedJob, progressPath), false, 'Background worker could not be resolved; inspect job_status for details.');
+  }
+  ensureExecBit(workerPath);
+
+  const args = cmd.map(String).concat(['--progress-file', progressPath]);
+  const childEnv = Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' });
+  let outFd = null;
+  let errFd = null;
+  let child = null;
   try {
-    logFd = fs.openSync(path.join(jobDir, 'supervisor.log'), 'a');
-    sup = spawn(process.execPath, ['-e', SUPERVISOR_SRC, JSON.stringify(spec)], {
-      cwd: jobDir,
-      stdio: ['ignore', 'ignore', logFd],
+    outFd = fs.openSync(path.join(jobDir, 'worker-stdout.log'), 'w');
+    errFd = fs.openSync(path.join(jobDir, 'worker-stderr.log'), 'w');
+    child = spawn(workerPath, args, {
+      cwd: jobDir || os.tmpdir(),
+      stdio: ['ignore', outFd, errFd],
       windowsHide: true,
       shell: false,
-      detached: process.platform !== 'win32',
-      env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }, process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
+      detached: true,
+      env: childEnv,
     });
+  } catch (err) {
+    writeJobPatchFs(jobJson, {
+      status: 'failed',
+      finished_unix: nowSeconds(),
+      error: 'Failed to spawn mindmap-engine worker: ' + String((err && err.message) || err).slice(0, 1500),
+    });
+    const { job: failedJob } = getJobRecordAndPaths(jobId);
+    return buildBackgroundResponse(summarizeJob(failedJob, progressPath), false, 'Background worker spawn failed immediately; inspect job_status error for details.');
   } finally {
-    if (logFd !== null) {
-      try { fs.closeSync(logFd); } catch {}
-    }
+    if (outFd !== null) { try { fs.closeSync(outFd); } catch {} }
+    if (errFd !== null) { try { fs.closeSync(errFd); } catch {} }
   }
-  sup.on('error', () => {});
-  writeJobPatchFs(jobJson, { pid: sup.pid == null ? null : sup.pid });
-  sup.unref();
+
+  const entry = { child, jobDir, jobJson, out, finished: false, spawnError: null, timer: null, graceTimer: null };
+  bgDirectWorkers.set(jobId, entry);
+  child.on('error', (err) => {
+    if (entry.finished) return;
+    entry.spawnError = err;
+    finishDirectEntry(jobId, entry, null, null, false);
+  });
+  child.on('close', (code, signal) => {
+    finishDirectEntry(jobId, entry, code, signal, true);
+  });
+
+  if (child.pid == null) {
+    entry.spawnError = new Error('spawn returned no process id');
+    finishDirectEntry(jobId, entry, null, null, false);
+    const { job: noPidJob } = getJobRecordAndPaths(jobId);
+    return buildBackgroundResponse(summarizeJob(noPidJob, progressPath), false, 'Background worker returned no process ID; inspect job_status error.');
+  }
+
+  writeJobPatchFs(jobJson, { status: 'running', pid: child.pid, worker_pid: child.pid, error: null });
+
+  if (timeoutSeconds !== null && Number.isFinite(Number(timeoutSeconds)) && Number(timeoutSeconds) > 0) {
+    const workPid = child.pid;
+    entry.timer = setTimeout(() => {
+      if (entry.finished) return;
+      startDirectTimeoutKill(entry, jobJson, workPid);
+    }, Math.max(1, Math.round(Number(timeoutSeconds) * 1000)));
+    entry.timer.unref?.();
+  }
+
+  child.unref();
 
   const { job } = getJobRecordAndPaths(jobId);
   const summary = summarizeJob(job, progressPath);
-  if (sup.pid != null && !summary.pid) summary.pid = sup.pid;
   return buildBackgroundResponse(
     summary,
     false,
-    'Background build started; poll mindmap_desktop_job_status with job_id until status is complete, then call mindmap_desktop_find with index = index_path.',
+    'Background build started directly on mindmap-engine worker (pid ' + child.pid + ', no separate supervisor process); poll mindmap_desktop_job_status with job_id until status is complete, then call mindmap_desktop_find with index = index_path.',
   );
 }
 
@@ -688,14 +879,36 @@ async function cancelBackgroundJob(jobId) {
 
   writeJobPatchFs(jobJson, { cancel_requested: true });
   const supPid = Number(job.pid || 0);
-  const workPid = Number(job.worker_pid || 0);
+  const workPid = Number(job.worker_pid || job.pid || 0);
 
-  if (process.platform === 'win32') {
+  if (job.runner_mode === 'direct-worker') {
+    const entry = bgDirectWorkers.get(jobId);
+    if (process.platform === 'win32') {
+      if (workPid > 0) killBgWorkerTreeHard(workPid);
+      const deadlineWin = Date.now() + 2000;
+      while (Date.now() < deadlineWin && workPid > 0 && pidAlive(workPid)) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    } else {
+      signalBgWorkerTreeSigterm(workPid);
+      const deadlinePosix = Date.now() + 1800;
+      while (Date.now() < deadlinePosix && workPid > 0 && pidAlive(workPid)) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      killBgWorkerTreeHard(workPid);
+    }
+    if (entry) {
+      entry.finished = true;
+      if (entry.timer) clearTimeout(entry.timer);
+      if (entry.graceTimer) clearTimeout(entry.graceTimer);
+      bgDirectWorkers.delete(jobId);
+    }
+  } else if (process.platform === 'win32') {
     if (supPid > 0) {
       try { spawnSync('taskkill', ['/PID', String(supPid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 15000 }); } catch {}
     }
-    if (workPid > 0) {
-      try { spawnSync('taskkill', ['/PID', String(workPid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 15000 }); } catch {}
+    if (Number(job.worker_pid || 0) > 0) {
+      try { spawnSync('taskkill', ['/PID', String(job.worker_pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 15000 }); } catch {}
     }
   } else {
     if (supPid > 0 && pidAlive(supPid)) {

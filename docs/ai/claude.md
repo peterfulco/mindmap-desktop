@@ -5,7 +5,7 @@
 Replace placeholders with full paths (see [shared rules](sources.md) or the placeholder note in [AI-INTEGRATIONS.md](../../AI-INTEGRATIONS.md)); use Python ≥ 3.11 with `["-B", "<PY_SCRIPT>", "--worker", "<WORKER_BINARY>"]` if using `mindmap_desktop_mcp.py` instead of Node.
 
 **Claude Desktop on Windows or macOS (`.mcpb` — recommended):**
-1. Download your OS `.mcpb` from the [MCP release bundles](https://github.com/peterfulco/mindmap-desktop/releases/tag/mcp-1.2.1) and open it with Claude Desktop (or **Settings → Desktop app → Extensions → Manage → Advanced settings → Install Extension…**); confirm SHA-256 against `MCP-SHA256SUMS.txt`.
+1. Download your OS `.mcpb` from the [MCP release bundles](https://github.com/peterfulco/mindmap-desktop/releases/tag/mcp-1.2.2) and open it with Claude Desktop (or **Settings → Desktop app → Extensions → Manage → Advanced settings → Install Extension…**); confirm SHA-256 against `MCP-SHA256SUMS.txt`.
 2. Click **Install** (bundles are unsigned — confirm after hash check), fully quit and reopen Claude Desktop, and ask it to call `mindmap_desktop_health`.
 
 **Claude Desktop (manual JSON):**
@@ -71,16 +71,16 @@ An `.mcpb` bundle contains the MCP server script, the engine worker, `manifest.j
 **Install in Claude Desktop:**
 
 1. Open the `.mcpb` file with Claude Desktop (double-click / **Open With**), **or** in Claude Desktop go to **Settings → Desktop app** (older layout: **Settings**) → find **Extensions** and click **Manage** (older layout: **Settings → Extensions**) → **Advanced settings** → **Install Extension…**.
-2. Select the `.mcpb` file and complete the install dialog. Bundles published here are **unsigned** — Claude Desktop shows a confirmation prompt for unsigned local extensions; verify the file's SHA-256 against the release's `SHA256SUMS` file first.
+2. Select the `.mcpb` file and complete the install dialog. Bundles published here are **unsigned** — Claude Desktop shows a confirmation prompt for unsigned local extensions; verify the file's SHA-256 against the release's `MCP-SHA256SUMS.txt` file first. On Windows, if `1.2.1` background builds failed for you, the ready kit [`Mindmap-BG-Fix-1.2.2-Windows.zip`](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.2/Mindmap-BG-Fix-1.2.2-Windows.zip) includes the `.mcpb`, loose drop-in scripts, and plain-text steps.
 3. Open a chat, click **`+`** at the bottom of the chat box, then **Connectors**, and confirm `mindmap-desktop` tools appear (`mindmap_desktop_health`, `mindmap_desktop_build`, `mindmap_desktop_find`, etc.).
 
 Notes:
 - The default bundled layout places the worker at `engine-worker/mindmap-engine.exe` (Windows) or `engine-worker/mindmap-engine` (macOS/Linux) and sets `MINDMAP_ENGINE_WORKER` via `${__dirname}` in the manifest, so no path fields are asked during install.
 - Organization policies or desktop extension allowlists (Team/Enterprise) can restrict custom extensions. Local `claude_desktop_config.json` servers can also be disabled by organization policy ("Allow local MCP servers").
 
-### Avoiding Claude Desktop timeouts on big or Google Drive folders (wrapper 1.2.1)
+### Avoiding Claude Desktop timeouts on big or Google Drive folders (wrapper 1.2.2)
 
-Claude Desktop's MCP request timeout is **not** configurable in `claude_desktop_config.json` — long synchronous tool calls time out around ~60s and disconnect while an engine build may still be running in the background, which then holds the drive's build lock (`H:` volume lock). Wrapper 1.2.1 solves this at the protocol level:
+Claude Desktop's MCP request timeout is **not** configurable in `claude_desktop_config.json` — long synchronous tool calls time out around ~60s and disconnect while an engine build may still be running in the background, which then holds the drive's build lock (`H:` volume lock). Wrapper 1.2.2 solves this at the protocol level:
 
 1. `mindmap_desktop_build` defaults to **`background: true`** — returns `job_id` immediately instead of blocking past Claude's timeout.
 2. Ask Claude to poll **`mindmap_desktop_job_status`** with that `job_id` until `status` is `"complete"` (or `"failed"`/`"timeout"`), then search with `mindmap_desktop_find` using `index` = `index_path` from job status. If a previous call already started a build on the same folder and `out`, `build` returns `already_running: true` with the same `job_id` — never start duplicates.
@@ -88,9 +88,9 @@ Claude Desktop's MCP request timeout is **not** configurable in `claude_desktop_
 4. On Google Drive `H:`:
    - Keep `out` and `cache_path` on **local disk outside `H:` and outside `root`** (for example `C:/Mindmap-MCP-Maps/customers.json` and `C:/Mindmap-MCP-Maps/customers.cache.json.gz`).
    - If `health.customer_fixes_ok` is `true` (hotfix worker), pass `exclude_extensions: [".zip", ".gsheet", ".gdoc"]` so `.zip` archives are never downloaded from Drive to hash and `.gsheet` shortcuts are never opened. Hotfix workers also skip non-permission `Errno 22` (`EINVAL`) shortcut reads and report `skipped_unreadable_count` even without exclusions.
-   - If `customer_fixes_ok` is `false` (official `0.4.1` worker), omit `exclude_extensions` (wrapper rejects it cleanly naming missing `exclude-filters`), exclude problematic folders by indexing smaller specific subfolders one at a time, and use background builds + polling so timeouts don't kill progress. (Wrapper 1.2.1 still fixes the `✓` `charmap` search crash on official 0.4.1 workers via UTF-8 worker environment.)
+   - If `customer_fixes_ok` is `false` (official `0.4.1` worker), omit `exclude_extensions` (wrapper rejects it cleanly naming missing `exclude-filters`), exclude problematic folders by indexing smaller specific subfolders one at a time, and use background builds + polling so timeouts don't kill progress. (Wrapper 1.2.2 still fixes the `✓` `charmap` search crash on official 0.4.1 workers via UTF-8 worker environment.)
 5. A ready prompt to paste to Claude Desktop:
-   > Index `<folder path>` with `mindmap_desktop_build` (background default): put `out` and `cache_path` under `C:/Mindmap-MCP-Maps/` on local C: outside the source root. First call `mindmap_desktop_health`; only if `customer_fixes_ok` is true add `exclude_extensions` `[".zip", ".gsheet", ".gdoc"]`. Poll `mindmap_desktop_job_status` with the returned `job_id` until `status` is `"complete"` (do not start duplicate builds). Then tell me `documents`, `readable_documents`, `binary_documents`, `skipped_unreadable_count`, and top `extraction_failed_examples` from the build result, and run `mindmap_desktop_find` for `<term>` on `index_path`. Never write anything inside `H:`.
+   > First call `mindmap_desktop_health` and confirm `wrapper_version` is `"1.2.2"` and `customer_fixes_ok` is `true`. Then index `<folder path>` with `mindmap_desktop_build` (leave `background` at its default `true`): put `out` and `cache_path` under `C:/Mindmap-MCP-Maps/` on local C: outside the source root and outside `H:`, and pass `exclude_dirs` `["BANKING"]` plus `exclude_extensions` `[".zip", ".gsheet", ".gdoc"]` (omit `BANKING` from `exclude_dirs` if indexing a folder that does not contain it). Poll `mindmap_desktop_job_status` with the returned `job_id` every 15–30 seconds until `status` is `"complete"` (or `"failed"`/`"timeout"`/`"cancelled"` — do not start duplicate builds). From `job_status.result` tell me `documents`, `overview.readable_documents`, `overview.binary_documents`, `skipped_unreadable_count`, `excluded_dirs`, `excluded_extensions`, and top `extraction_failed_examples`, and run `mindmap_desktop_find` for `<known term>` on `index_path` to verify search. Never write anything inside `H:`.
 
 ### Option B — Manual `claude_desktop_config.json` (Windows, macOS, Linux)
 

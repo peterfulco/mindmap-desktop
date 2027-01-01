@@ -1,16 +1,16 @@
 ---
 name: mindmap-mcp
-description: Retrieve exact text, text-layer PDF/DOCX (plus XLSX/HTML on hotfix workers), SHA-256 freshness, and verified REQUIREMENT_CODE answers from local Mindmap indexes using a connected Mindmap Desktop MCP server (mindmap_desktop_* tools, wrapper 1.2.1 with background builds, status/cancel, and exclusions). Use when the user asks to build or poll an index, search local folders or PDF/DOCX text with locators, check changes, or look up REQUIREMENT_CODE values. Not for OCR of scanned PDFs or reading text from images/drawings.
+description: Retrieve exact text, text-layer PDF/DOCX (plus XLSX/HTML on hotfix workers), SHA-256 freshness, and verified REQUIREMENT_CODE answers from local Mindmap indexes using a connected Mindmap Desktop MCP server (mindmap_desktop_* tools, wrapper 1.2.2 with background builds, status/cancel, and exclusions). Use when the user asks to build or poll an index, search local folders or PDF/DOCX text with locators, check changes, or look up REQUIREMENT_CODE values. Not for OCR of scanned PDFs or reading text from images/drawings.
 license: Apache-2.0
-compatibility: Requires the Mindmap Desktop MCP server 1.2.1 (mindmap_desktop_* tools) connected over local stdio and a 0.4.x mindmap-engine worker. Exclusions and XLSX/HTML/AES features require customer_fixes_ok=true on health. Works offline; no OCR or Bash compaction.
+compatibility: Requires the Mindmap Desktop MCP server 1.2.2 (mindmap_desktop_* tools) connected over local stdio and a 0.4.x mindmap-engine worker. Exclusions and XLSX/HTML/AES features require customer_fixes_ok=true on health. Works offline; no OCR or Bash compaction.
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   server: "mindmap-desktop-mcp"
 ---
 
-# Mindmap Desktop MCP retrieval (wrapper 1.2.1)
+# Mindmap Desktop MCP retrieval (wrapper 1.2.2)
 
-Use the 9 tools exposed by the `mindmap-desktop` MCP server (version 1.2.1, each tool name starts with `mindmap_desktop_`). This skill contains workflow rules only; it does not itself contain search tools.
+Use the 9 tools exposed by the `mindmap-desktop` MCP server (version 1.2.2, each tool name starts with `mindmap_desktop_`). This skill contains workflow rules only; it does not itself contain search tools.
 
 See [references/tools.md](references/tools.md) for full argument tables, defaults, and return shapes when you need exact field names.
 
@@ -22,7 +22,7 @@ See [references/tools.md](references/tools.md) for full argument tables, default
    - **`ok: false` / `features_ok: false` (often `missing_features` non-empty):** incompatible worker — typically a `0.2.0` worker lacking `document-extraction`, `exact-fields`, `freshness`. Tell the user to point `MINDMAP_ENGINE_WORKER` / `--worker` to a **0.4.x** `mindmap-engine` binary.
    - **Worker not found (`structuredContent.ok: false` with `checked_paths`):** ask for full path to `mindmap-engine` (`.exe` on Windows); do not retry blindly.
    - **`features_ok: true` and `customer_fixes_ok: true`:** hotfix-capable 0.4.x worker. All features in this skill available.
-   - **`features_ok: true` but `customer_fixes_ok: false`:** base 0.4.x worker (for example official `0.4.1`, where `missing_customer_fix_features` lists the 5 hotfix feature names). Base PDF/DOCX search, `find` (including UTF-8 characters like `✓` — wrapper 1.2.1 enforces UTF-8 worker environment), `freshness`, `exact-fields`, **background jobs**, `job_status`, and `job_cancel` all work. Do **not** pass `exclude_dirs` or `exclude_extensions` (wrapper returns a clear error naming missing `exclude-filters` feature) and do not expect `.xlsx`/`.html` extraction, AES PDF decryption, `Errno 22` shortcut skipping, or `--lock-timeout` queueing — those need a worker with `customer_fixes_ok: true`. Tell the user plainly if they hit one of those limits.
+   - **`features_ok: true` but `customer_fixes_ok: false`:** base 0.4.x worker (for example official `0.4.1`, where `missing_customer_fix_features` lists the 5 hotfix feature names). Base PDF/DOCX search, `find` (including UTF-8 characters like `✓` — wrapper 1.2.2 enforces UTF-8 worker environment), `freshness`, `exact-fields`, **background jobs**, `job_status`, and `job_cancel` all work. Do **not** pass `exclude_dirs` or `exclude_extensions` (wrapper returns a clear error naming missing `exclude-filters` feature) and do not expect `.xlsx`/`.html` extraction, AES PDF decryption, `Errno 22` shortcut skipping, or `--lock-timeout` queueing — those need a worker with `customer_fixes_ok: true`. Tell the user plainly if they hit one of those limits.
 
 ## 2. Golden rules: read-only sources, local cache outside root
 
@@ -71,7 +71,7 @@ See [references/tools.md](references/tools.md) for full argument tables, default
    - Always on 0.4.x workers: the **23 default text/code extensions** (`.md .txt .rst .markdown .csv .py .js .ts .tsx .jsx .go .rs .java .c .cpp .h .cs .rb .php .kt .swift .lua .sh .ps1`) plus text-layer `.pdf` and `.docx`.
    - **Only when `customer_fixes_ok` is true (hotfix engine `document_extraction` version 2):** `.xlsx` (shared/inline strings, formula cached values; per-sheet row lines) and `.html` (visible text with tags stripped, script/style excluded, entities unescaped). On official `0.4.1` workers `.html` and `.xlsx` are **not** text-extracted (`.html` is also not in the 23 default text extensions).
    - **Still not text-indexed by default on MCP wrapper:** `.json`, `.yaml`, `.yml`, `.toml`, `.xml`, `.svg`, etc. (wrapper does not expose `extra_text_extensions`). Say so plainly if user expects JSON/YAML settings in `find` results.
-4. **AES PDFs:** only decryptable without password if the worker bundles `cryptography` (`customer_fixes_ok` true — official `0.4.1` workers do not bundle it and fail on AES). Even then, PDFs with a **non-empty user password** fail cleanly with `Encrypted PDF requires a password` (listed in `extraction_failed_examples`) — never guess or bypass passwords.
+4. **AES PDFs:** only decryptable without password if the worker bundles its AES crypto backend (`pycryptodome` in Desktop 0.4.3+; `cryptography` in earlier hotfix workers) (`customer_fixes_ok` true — official `0.4.1` workers do not bundle it and fail on AES). Even then, PDFs with a **non-empty user password** fail cleanly with `Encrypted PDF requires a password` (listed in `extraction_failed_examples`) — never guess or bypass passwords.
 5. **Large PDF streams:** hotfix worker raises pypdf's per-stream token budget from 2,000,000 to 20,000,000 (helps dense CAD/drawing vector PDFs that otherwise fail with `LimitReachedError`); other pypdf byte/decompression caps remain in place.
 6. **Visual views are not authoritative:** `mindmap_desktop_focus` writes a PNG to `out` and returns its path; give the path to user and cite exact `find` lines as evidence — never claim to have read text from the PNG.
 7. **No Bash compaction:** MCP retrieval tools do not provide Bash output compaction or token-savings percentages.

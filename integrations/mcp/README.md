@@ -1,11 +1,11 @@
 # `mindmap-desktop` MCP server (cross-platform, worker-backed)
 
-This folder contains the local MCP server referenced in [`AI-INTEGRATIONS.md`](../../AI-INTEGRATIONS.md) and [`docs/ai/`](../../docs/ai/claude.md). It wraps a **0.4.x `mindmap-engine` worker binary** (version **1.2.1**, 9 tools) so MCP clients get PDF/DOCX text extraction (plus XLSX/HTML on hotfix workers), verified exact text search, freshness, `REQUIREMENT_CODE` lookups, focus PNG rendering, **background builds with status polling, deduplication and process-tree cancel**, and exclusions (on `exclude-filters` workers) over local stdio.
+This folder contains the local MCP server referenced in [`AI-INTEGRATIONS.md`](../../AI-INTEGRATIONS.md) and [`docs/ai/`](../../docs/ai/claude.md). It wraps a **0.4.x `mindmap-engine` worker binary** (version **1.2.2**, 9 tools) so MCP clients get PDF/DOCX text extraction (plus XLSX/HTML on hotfix workers), verified exact text search, freshness, `REQUIREMENT_CODE` lookups, focus PNG rendering, **background builds with status polling, deduplication and process-tree cancel**, and exclusions (on `exclude-filters` workers) over local stdio.
 
 ## Files
 
 - **`mindmap-desktop-mcp.mjs`** — primary server: **Node.js ≥ 18, zero npm dependencies** (built-ins only: `fs`, `os`, `path`, `crypto`, `readline`, `child_process`, `url`).
-- **`mindmap_desktop_mcp.py`** — equivalent server: **Python ≥ 3.11, standard library only**. Exposes the exact same 9 tools, schemas, descriptions, annotations, and `instructions` (byte-identical `tools/list` and `instructions` verified by cross-implementation parity tests). Wrapper 1.2.1 uses a single shared embedded contract JSON so both implementations cannot drift. Requires `python -B mindmap_desktop_mcp.py` (note `-B` is Python-only, never pass it to Node).
+- **`mindmap_desktop_mcp.py`** — equivalent server: **Python ≥ 3.11, standard library only**. Exposes the exact same 9 tools, schemas, descriptions, annotations, and `instructions` (byte-identical `tools/list` and `instructions` verified by cross-implementation parity tests). Wrapper 1.2.2 uses a single shared embedded contract JSON so both implementations cannot drift. Requires `python -B mindmap_desktop_mcp.py` (note `-B` is Python-only, never pass it to Node).
 - **`self-test.mjs`** — zero-dependency end-to-end smoke test you can run from a terminal after setup.
 - **`build-mcpb.mjs`** — dependency-free deterministic builder for a Claude Desktop `.mcpb` one-click bundle.
 - **`mcpb-manifest-v0.3.schema.json`** — unmodified official MCPB v0.3 JSON schema from [`anthropics/mcpb`](https://github.com/anthropics/mcpb) (`schemas/mcpb-manifest-latest.schema.json`), included so bundles can be validated offline. Licensed under **Apache-2.0** (the `anthropics/mcpb` [`LICENSE`](https://github.com/anthropics/mcpb/blob/main/LICENSE) states that specification contributions are licensed under Apache-2.0). Only `manifest.json` inside a `.mcpb` is governed by this schema.
@@ -16,6 +16,7 @@ This folder contains the local MCP server referenced in [`AI-INTEGRATIONS.md`](.
 1. **Runtime for the wrapper:** Node.js ≥ 18 (`node` on PATH or full `node.exe` path) — or Python ≥ 3.11 for `mindmap_desktop_mcp.py`.
 2. **A 0.4.x `mindmap-engine` worker binary** (embeds Python, `pypdf` 7.4.2, and Pillow; `PIL.ImageMath` excluded):
    - Do **not** use a **0.2.0** worker — 0.2.0 lacks `document-extraction`, `exact-fields`, and `freshness` worker commands. `mindmap_desktop_health` checks required features and returns `ok: false` / `features_ok: false` with a recommendation on a 0.2.0 worker.
+   - `mcp-1.2.2` `.mcpb` bundles package **official `0.4.3` hotfix workers** (SHA-256 values in [`CAPABILITIES.md` §1](../../CAPABILITIES.md#1-release-and-worker-version-facts)) which report `features_ok: true` and `customer_fixes_ok: true`; wrapper `1.2.2` also works with official `0.4.1` workers (`customer_fixes_ok: false`).
    - Official 0.4.1 worker SHA-256 values and exact paths inside unpacked official packages are listed in [`CAPABILITIES.md` §1](../../CAPABILITIES.md#1-release-and-worker-version-facts).
 
 ## Run the smoke test (recommended right after installing)
@@ -57,21 +58,21 @@ Build and run parameters on tools:
 
 - Tool execution / supervision timeouts:
   - `health` worker `compatibility` call: **30s**; `job_status`: local file read, no worker spawned (returns promptly even while builds run); `job_cancel`: up to ~3s graceful process-tree stop then `SIGKILL` escalation.
-  - `build` with `background: true` (default): dispatches supervisor immediately (typically <50ms) and returns `job_id`; there is **no default wall-clock timeout** (`timeout_seconds` omitted = run until complete or `job_cancel`). If caller explicitly passes `timeout_seconds` (integer ≥30, no maximum), supervisor enforces it with SIGTERM grace then SIGKILL on POSIX (`job` ends `status: "timeout"`).
+- `build` with `background: true` (default): spawns `mindmap-engine` directly (`detached: true`, unref'd; no separate supervisor process and never spawns `process.execPath`/`sys.executable`) and returns `job_id` immediately; there is **no default wall-clock timeout** (`timeout_seconds` omitted = run until complete or `job_cancel`). If caller explicitly passes `timeout_seconds` (integer ≥30, no maximum), timeout is enforced via timer while wrapper runs and checked on `job_status` polls after wrapper restart (SIGTERM grace then SIGKILL on POSIX, `taskkill /T /F` on Windows; `job` ends `status: "timeout"`).
   - `build` with `background: false` (sync): no default wall-clock cutoff unless `timeout_seconds` explicitly passed; `runWorker` stops worker process tree on explicit timeout or >64 MiB stdout / >8 MiB stderr overflow.
   - `find` / `overview` / `exact_fields`: **120s** worker process cap (use `limit` on `find` to keep returned matches small).
   - `freshness`: **600s** worker cap. `focus`: **300s** worker cap.
-- **Host-side MCP timeout note:** wrapper 1.2.1's background default means big builds no longer hit Claude Desktop's ~60s MCP request timeout (Claude Desktop has no config key for that timeout). Host tool timeout settings below still matter if you call `background: false` or large `find` queries:
+- **Host-side MCP timeout note:** wrapper 1.2.2's background default means big builds no longer hit Claude Desktop's ~60s MCP request timeout (Claude Desktop has no config key for that timeout). Host tool timeout settings below still matter if you call `background: false` or large `find` queries:
   - Codex `tool_timeout_sec` defaults to **60s** — configs set `1800` (`../configs/codex.config.toml`).
   - Antigravity `timeoutSeconds` defaults to **180s** per call — configs set `1800` (seconds).
   - Gemini CLI `timeout` defaults to `600000` ms — configs set `1800000` (milliseconds).
   - Grok Terminal UI `tool_timeout_sec` defaults to 6000s, but inline MCP output cap defaults to **20,000 bytes** (`GROK_MAX_MCP_OUTPUT_BYTES` or `[mcp] max_output_bytes` raises it).
 
-## Background jobs and worker compatibility quick reference (1.2.1)
+## Background jobs and worker compatibility quick reference (1.2.2)
 
 - `mindmap_desktop_health` reports `features_ok` (base 0.4.x support) and `customer_fixes_ok` (worker advertises `unreadable-file-skip`, `utf8-stdio`, `exclude-filters`, `office-web-extraction`, `lock-timeout`). Official `0.4.1` workers report `features_ok: true`, `customer_fixes_ok: false`: base search, PDF/DOCX, freshness, exact-fields, UTF-8 `find` (via wrapper env), background jobs, and cancel all work; passing `exclude_dirs`/`exclude_extensions` on such a worker returns a clear `isError` naming `exclude-filters`.
 - `job.json` status values: `running`, `complete`, `failed`, `timeout`, `cancelled`. Jobs folder override: `MINDMAP_MCP_JOBS_DIR` (defaults in [`../skills/mindmap-mcp/references/tools.md`](../skills/mindmap-mcp/references/tools.md), which also documents all 9 tool argument and return shapes in full).
-- When building `.mcpb` bundles or manually updating an unpacked extension folder, always regenerate/copy matching `manifest.json` from this 1.2.1 server: `manifest.json` `tools` and `version` come from `TOOLS`/`SERVER_VERSION` (1.2.1 → 9 tools). Mixing an old 7-tool `manifest.json` with 1.2.1 `server/index.mjs` causes tool-list mismatch in MCPB hosts.
+- When building `.mcpb` bundles or manually updating an unpacked extension folder, always regenerate/copy matching `manifest.json` from this 1.2.2 server: `manifest.json` `tools` and `version` come from `TOOLS`/`SERVER_VERSION` (1.2.2 → 9 tools). Mixing an old 7-tool `manifest.json` with 1.2.2 `server/index.mjs` causes tool-list mismatch in MCPB hosts.
 
 ## Protocol and behavior details (for AI developers)
 
