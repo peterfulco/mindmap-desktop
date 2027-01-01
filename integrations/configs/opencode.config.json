@@ -1,0 +1,21 @@
+{
+  "mcp": {
+    "servers": {
+      "mindmap-desktop": {
+        "type": "local",
+        "command": [
+          "<NODE_PATH>",
+          "<MCP_SCRIPT>",
+          "--worker",
+          "<WORKER_BINARY>"
+        ],
+        "environment": {
+          "MINDMAP_ENGINE_WORKER": "<WORKER_BINARY>"
+        },
+        "protocol": "legacy",
+        "codemode": false,
+        "disabled": false
+      }
+    }
+  }
+}

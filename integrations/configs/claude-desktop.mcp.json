@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "mindmap-desktop": {
+      "command": "<NODE_PATH>",
+      "args": [
+        "<MCP_SCRIPT>",
+        "--worker",
+        "<WORKER_BINARY>"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

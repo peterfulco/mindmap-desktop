@@ -11,6 +11,10 @@ Mindmap Desktop is a local-first desktop application. Your indexed documents and
 - License delivery uses Gmail's `gmail.send` permission only. Our sender authorization cannot read, search, or modify any mailbox contents.
 - Our public product and confirmation web pages use no advertising trackers or analytics cookies.
 
+## MCP server (`integrations/mcp`)
+
+The cross-AI MCP server (`mindmap-desktop-mcp.mjs`, `mindmap_desktop_mcp.py`) and its `.mcpb` bundle run locally over stdio using the local `mindmap-engine` worker. Neither the wrapper nor the worker makes network requests, sends telemetry or analytics, or uploads documents, search queries, or indexes anywhere. Documents, generated indexes, and build caches stay in local paths chosen by you or your AI client; your AI client's own model requests are governed by that client's provider and privacy settings.
+
 ## Contact
 
 Questions or refund/support requests: open an issue or contact the maintainer through https://github.com/peterfulco/mindmap-desktop .

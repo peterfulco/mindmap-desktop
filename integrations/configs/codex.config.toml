@@ -1,0 +1,10 @@
+[mcp_servers.mindmap-desktop]
+command = "<NODE_PATH>"
+args = ["<MCP_SCRIPT>", "--worker", "<WORKER_BINARY>"]
+startup_timeout_sec = 30
+tool_timeout_sec = 1800
+enabled = true
+default_tools_approval_mode = "writes"
+
+[mcp_servers.mindmap-desktop.env]
+PYTHONIOENCODING = "utf-8"

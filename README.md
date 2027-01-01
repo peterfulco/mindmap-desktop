@@ -42,9 +42,9 @@
 
 ### Retrieval you can inspect
 
-- Exact source-line search with SHA-256 freshness verification
-- Offline PDF and DOCX extraction, including page-relative PDF locators
-- Optional `REQUIREMENT_CODE` answers backed by verified evidence, with abstention on missing, duplicate, conflicting, malformed, or deprecated-only evidence
+- Exact literal source-line search (case-insensitive substring per line) with live SHA-256 verification — files modified since build are skipped rather than returned stale
+- Offline text-layer PDF extraction (with page and page-relative line locators) and DOCX paragraph extraction — **no OCR**: image-only scanned PDFs and images/drawings are SHA-256 hashed as artifacts but do not return text matches ([full capability matrix](CAPABILITIES.md))
+- Verified `REQUIREMENT_CODE` lookup with source locators and abstention (`fallback: true` with reason) when a project ID does not resolve to exactly one verified document and one unambiguous value — not a general-purpose field reasoner
 - Focused visual maps that support orientation while exact source lines remain authoritative
 
 ### Work that survives interruption
@@ -85,9 +85,45 @@ On Windows, run setup or the portable executable. On macOS, open the DMG and dra
 
 Windows and macOS prerelease packages are unsigned. SmartScreen or Gatekeeper may warn; verify the checksum before approving installation. Activation verifies the license locally and works offline.
 
+## Connect other AI tools (Claude, ChatGPT, Gemini, Grok, Copilot, and more)
+
+Every non-Kimi AI client below connects in **1 or 2 steps** using the local `mindmap-desktop` MCP server (wrapper `1.2.1`, 9 tools). **Where your AI runs matters:** local desktop/CLI hosts on your computer can launch local stdio MCP servers; cloud/web connectors (claude.ai web, chatgpt.com web, grok.com, Grok Bot's cloud computer, GitHub Copilot cloud agents) run in vendor clouds and need a public HTTPS endpoint or in-VM install — never a laptop path.
+
+The 0.4.1 GUI installer does not bundle an MCP server. For Claude Desktop (Windows/macOS) use the ready `.mcpb` extension bundle (bundles an official `0.4.1` worker and runs on Claude's built-in Node — nothing else to install). For other local clients download `mindmap-desktop-mcp-cross-platform.zip` (contains `mindmap-desktop-mcp.mjs`, `mindmap_desktop_mcp.py`, config templates, and the `mindmap-mcp` skill) plus a `0.4.x` `mindmap-engine` worker binary, then follow your 2 steps:
+
+| AI client / surface | Step 1 | Step 2 (restart & verify) | Full guide |
+| --- | --- | --- | --- |
+| **Claude Desktop (Windows / macOS) — `.mcpb` easiest** | Download your OS `.mcpb` above and open it with Claude Desktop (or **Settings → Desktop app → Extensions → Manage → Advanced settings → Install Extension…**). Unsigned bundle: approve only after checking SHA-256. | Click **Install**, then **fully quit and reopen Claude Desktop**. In a new chat ask it to call `mindmap_desktop_health`. | [claude.md](docs/ai/claude.md) |
+| **Claude Desktop — manual JSON** | Merge the `mcpServers` entry from `claude-desktop.mcp.json` into `claude_desktop_config.json` (`%APPDATA%\Claude\` on Windows, `~/Library/Application Support/Claude/` on macOS), keeping other servers. | Save and **fully quit & reopen Claude Desktop**; call `mindmap_desktop_health` to confirm. | [claude.md](docs/ai/claude.md) |
+| **Claude Code (CLI / IDE)** | Run `claude mcp add --transport stdio --scope user mindmap-desktop -- <NODE_PATH> <MCP_SCRIPT> --worker <WORKER_BINARY>` in a terminal. | Run `claude mcp list` and open a new session (or `/mcp` in an already-open session after restarting it). | [claude.md](docs/ai/claude.md) |
+| **ChatGPT desktop (local Codex) / Codex CLI / IDE** | Run `codex mcp add mindmap-desktop --env MINDMAP_ENGINE_WORKER=<WORKER_BINARY> -- <NODE_PATH> <MCP_SCRIPT>` (or paste `codex.config.toml` into `~/.codex/config.toml`). | Run `codex mcp list`, then restart Codex CLI/IDE or ChatGPT desktop so the session reloads `config.toml`. | [chatgpt-codex.md](docs/ai/chatgpt-codex.md) |
+| **Gemini CLI (`gemini`)** | Run `gemini mcp add -s user -e MINDMAP_ENGINE_WORKER=<WORKER_BINARY> mindmap-desktop <NODE_PATH> <MCP_SCRIPT>` (`-s user` explicit; default scope is project). | Run `gemini mcp list` or `/mcp` in a new session to verify connection. | [gemini.md](docs/ai/gemini.md) |
+| **Google Antigravity (`agy` CLI / App / IDE)** | Run `agy mcp add -t stdio -e MINDMAP_ENGINE_WORKER=<WORKER_BINARY> mindmap-desktop <NODE_PATH> <MCP_SCRIPT>` (writes `~/.gemini/config/mcp_config.json`). | Run `agy mcp list` or `/mcp`. In Antigravity App: **Plugins → Installed → MCP Servers → ⋮ → Restart** on `mindmap-desktop`. | [gemini.md](docs/ai/gemini.md) |
+| **Grok Build CLI (`grok`)** | Run `grok mcp add mindmap-desktop -e MINDMAP_ENGINE_WORKER=<WORKER_BINARY> -- <NODE_PATH> <MCP_SCRIPT>` (`-e` stays before `--`). | Run `grok mcp doctor mindmap-desktop` (built-in server check), then start a new `grok` session. | [grok.md](docs/ai/grok.md) |
+| **Grok Build desktop / Agents Window / Cursor `mcp.json`** | Merge the `mcpServers` entry from `cursor-mcp.json` (`"type": "stdio"`) into `~/.cursor/mcp.json` (user global). | Save and in **Customize** → MCP toggle `mindmap-desktop` off/on, or restart the app. | [grok.md](docs/ai/grok.md#grok-build-desktop--agents-window) |
+| **GitHub Copilot CLI + VS Code (new Copilot harness)** | Run `copilot mcp add mindmap-desktop --env MINDMAP_ENGINE_WORKER=<WORKER_BINARY> -- <NODE_PATH> <MCP_SCRIPT>` — writes shared `~/.copilot/mcp-config.json` (`mcpServers`) read by both. | Run `copilot mcp list`. In VS Code select the **Copilot** harness and run **MCP: List Servers** (or start a new agent chat) and approve trust. | [github-copilot.md](docs/ai/github-copilot.md) |
+| **Devin Desktop (formerly Windsurf) / Devin CLI / Cascade** | Run `devin mcp add -s user mindmap-desktop -- <NODE_PATH> <MCP_SCRIPT> --worker <WORKER_BINARY>` (`-s user` explicit). For Cascade: click **Open MCP config file** in its MCP menu and merge `mcpServers` from `devin.mcp_config.json`. | Run `devin mcp list` (or click **Refresh** in Cascade) and start a fresh session. | [other-clients.md](docs/ai/other-clients.md) |
+| **Cline (CLI or IDE)** | CLI: run `cline mcp add mindmap-desktop --yes -- <NODE_PATH> <MCP_SCRIPT> --worker <WORKER_BINARY>`. IDE: click Cline **MCP Servers** icon → **Configure** → **Configure MCP Servers** and merge `cline_mcp_settings.json` (`"autoApprove": []`). | Run `cline config mcp --json` (CLI) or save JSON and confirm `mindmap-desktop` shows enabled in Cline’s MCP list. | [other-clients.md](docs/ai/other-clients.md) |
+| **OpenCode (V2)** | Run `opencode mcp add mindmap-desktop --global --env MINDMAP_ENGINE_WORKER=<WORKER_BINARY> -- <NODE_PATH> <MCP_SCRIPT>`. | Run `opencode mcp list` or `/mcps` in OpenCode and restart the session. | [other-clients.md](docs/ai/other-clients.md) |
+| **Any other local stdio MCP client** | Copy `{ "command": "<NODE_PATH>", "args": ["<MCP_SCRIPT>", "--worker", "<WORKER_BINARY>"], "env": { "MINDMAP_ENGINE_WORKER": "<WORKER_BINARY>" } }` into your client’s server map (`mcpServers` on most clients). | Fully restart the client and call `mindmap_desktop_health`. | [AI-INTEGRATIONS.md](AI-INTEGRATIONS.md) |
+| **claude.ai web / ChatGPT web / Grok web / Grok Bot / Copilot cloud (cloud only)** | Open your service’s custom connector / MCP settings (claude.ai **Connectors → Add custom connector**; chatgpt.com **Plugins → Add custom MCP server**; `grok.com/connectors`; GitHub repo **Settings → Copilot → MCP servers**) and enter a **public HTTPS Streamable HTTP URL** or tunnel URL — or on Grok Bot install Linux worker + wrapper inside its cloud VM. | Complete OAuth/authorization, enable the connector (for GitHub Copilot review allowlist only the 5 read-only tools), and test with `mindmap_desktop_health`. Local laptop paths do **not** work here. | [AI-INTEGRATIONS.md](AI-INTEGRATIONS.md) |
+
+**MCP downloads (`mcp-1.2.1` prerelease — wrapper `1.2.1`, official `0.4.1` workers):**
+- Claude Desktop `.mcpb` (`.mcpb` hosts): [Windows x64](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/Mindmap-Desktop-MCP-win32-x64.mcpb) · [macOS Apple Silicon](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/Mindmap-Desktop-MCP-darwin-arm64.mcpb) · [macOS Intel](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/Mindmap-Desktop-MCP-darwin-x64.mcpb) · [Linux x64](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/Mindmap-Desktop-MCP-linux-x64.mcpb)
+- Non-`.mcpb` hosts (Codex, Gemini CLI, Antigravity, Grok, Copilot, Devin, Cline, OpenCode…): [mindmap-desktop-mcp-cross-platform.zip](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/mindmap-desktop-mcp-cross-platform.zip) · [MCP-SHA256SUMS.txt](https://github.com/peterfulco/mindmap-desktop/releases/download/mcp-1.2.1/MCP-SHA256SUMS.txt) · [Release page & full notes](https://github.com/peterfulco/mindmap-desktop/releases/tag/mcp-1.2.1)
+
+Replace `<NODE_PATH>` (Node ≥ 18 binary or real Python ≥ 3.11 executable — use Python `["-B", "<PY_SCRIPT>", "--worker", "<WORKER>"]` args for the Python wrapper), `<MCP_SCRIPT>` (`mindmap-desktop-mcp.mjs`), and `<WORKER_BINARY>` (a `0.4.x` `mindmap-engine` binary) with absolute paths — forward slashes `/` work in JSON/TOML on Windows too. Full verified templates are in [`integrations/configs/`](integrations/configs/). Windows `Errno 22` / `spawn EINVAL` trap to avoid: never put a `.cmd` file or `...\WindowsApps\python.exe` Store alias in `command`.
+
+Capability and safety rules (also read [CAPABILITIES.md](CAPABILITIES.md)):
+- **No OCR:** scanned image-only PDFs and images/drawings are hashed only, not text-searched. Text-layer PDF and DOCX extract on all `0.4.x` workers; `.xlsx`/`.html`, AES PDFs, exclusions, and `Errno 22` skip need a hotfix worker (`health.customer_fixes_ok: true` — official `0.4.1` workers report `customer_fixes_ok: false` while `features_ok: true`).
+- `find` is case-insensitive literal line substring with live SHA-256 checks (edited files skipped until rebuild). `exact_fields` supports only `REQUIREMENT_CODE` and abstains (`fallback: true`) on ambiguity. MCP tools do not provide Bash output compaction.
+- Master guide with all surfaces, timeout units, and skill locations: **[AI-INTEGRATIONS.md](AI-INTEGRATIONS.md)**. Per-client details below are linked in each row.
+
 ## Required: Mindmap Desktop for your agent
 
-Install the required [Kimi Code skill](skills/mindmap-desktop/SKILL.md) to put the Mindmap Desktop standing rule first in an approved `AGENTS.md` while preserving your existing rules:
+The bundled `mindmap-desktop` skill below is specifically for **Kimi Code** (it uses Kimi's `/skill:mindmap-desktop` and `/mcp-config` commands). For other AI hosts, use the `mindmap-mcp` skill and per-client guides above.
+
+Install the [Kimi Code skill](skills/mindmap-desktop/SKILL.md) to put the Mindmap Desktop standing rule first in an approved `AGENTS.md` while preserving your existing rules:
 
 1. Create `~/.agents/skills/mindmap-desktop/` on macOS/Linux or `%USERPROFILE%\.agents\skills\mindmap-desktop\` on Windows.
 2. Download [SKILL.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/SKILL.md) and [STANDING-RULE.md](https://github.com/peterfulco/mindmap-desktop/releases/download/v0.4.1/STANDING-RULE.md) into that folder.
@@ -113,7 +149,9 @@ Production packages disable Node escape hatches, restrict application loading to
 
 ## Documentation and support
 
-- [Customer guide](CUSTOMER-GUIDE.md)
+- [Capabilities (verified reference)](CAPABILITIES.md)
+- [AI integrations (Claude, ChatGPT, Gemini, Grok, Copilot, etc.)](AI-INTEGRATIONS.md)
+- [Customer guide](CUSTOMER-GUIDE.md) (pinned byte-identical to published v0.4.1 `SHA256SUMS.txt`; [CAPABILITIES.md](CAPABILITIES.md) is the authoritative reference for exact format, locator, and abstention rules)
 - [Offline enclave deployment](ENCLAVE-DEPLOYMENT.md)
 - [Privacy policy](PRIVACY.md)
 - [Brand system](BRAND.md)

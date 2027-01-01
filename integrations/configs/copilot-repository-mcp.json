@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "mindmap-desktop": {
+      "type": "local",
+      "command": "<NODE_PATH>",
+      "args": [
+        "<MCP_SCRIPT>",
+        "--worker",
+        "<WORKER_BINARY>"
+      ],
+      "env": {
+        "MINDMAP_ENGINE_WORKER": "<WORKER_BINARY>"
+      },
+      "tools": [
+        "mindmap_desktop_health",
+        "mindmap_desktop_find",
+        "mindmap_desktop_overview",
+        "mindmap_desktop_exact_fields",
+        "mindmap_desktop_freshness"
+      ]
+    }
+  }
+}
